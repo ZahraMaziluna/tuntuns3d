@@ -13,8 +13,8 @@ Lokasi uji coba aktif: **Universitas Islam Indonesia — Gedung Laboratorium FTI
 
 ## Struktur komponen 3D (`src/components/three/`)
 - `CampusCanvas3D.tsx` — `<Canvas>` utama, pencahayaan realistis (ambient + directional + bayangan lembut), OrbitControls 360°, transisi kamera halus, Suspense, deteksi WebGL otomatis + error boundary.
-- `ExteriorBuilding3D.tsx` — model prosedural Gedung FTI UII berbentuk U. **Slot `useGLTF`** siap: set `GLB_URL` ke file `.glb` dari Blender (letakkan di `public/models/`).
-- `InteriorFloor43D.tsx` — interior Lantai 4: dinding semi-transparan, koridor hijau ramah kursi roda, 5 BLE Beacon menyala, blok ruangan hover + klik.
+- `ExteriorBuilding3D.tsx` — memuat **model .glb asli** Gedung FTI UII (`src/assets/models/gedung_fti_uii_eksterior.glb`) via `useGLTF`, dinormalisasi otomatis (skala & posisi) oleh `useGlb.ts`.
+- `InteriorFloor43D.tsx` — memuat **model .glb asli** interior Lantai 4 (`src/assets/models/interior_lt4_lab_robotika.glb`); dinding semi-transparan, koridor hijau ramah kursi roda, 5 BLE Beacon menyala, blok ruangan hover + klik. Anchor label & ruang diekstrak otomatis dari nama objek di file `.glb`.
 - `RoomLabelBillboard.tsx` — label ruangan via `<Html>` drei (billboard, selalu tegak).
 - `WebGLFallback.tsx` — fallback gambar 3D gedung + tombol pilih ruangan bila WebGL tidak didukung (tanpa kotak error kosong).
 
@@ -38,3 +38,10 @@ Situs dibangun oleh Vite. Workflow `.github/workflows/deploy.yml` otomatis build
 Live: https://zahramaziluna.github.io/tuntuns3d/
 
 > Catatan: pada **Settings → Pages → Source** pilih **GitHub Actions** agar workflow ini yang dipakai.
+
+## Mengganti model 3D (.glb)
+Cukup timpa file di `src/assets/models/`:
+- `gedung_fti_uii_eksterior.glb` — eksterior gedung (bentuk U).
+- `interior_lt4_lab_robotika.glb` — interior Lantai 4.
+
+Nama objek ruangan (Toilet, Lab Robotika, Ruang 04.05/04.06, Lift, Tangga, Koridor) dan beacon (BLE_Beacon_B1..B5) dibaca otomatis untuk menempatkan label & interaksi — tidak perlu ubah kode.

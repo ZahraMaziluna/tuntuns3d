@@ -20,13 +20,31 @@ interface Props {
   apiRef?: React.MutableRefObject<CanvasApi | null>;
 }
 
-const PRESETS: Record<Stage, { pos: [number, number, number]; target: [number, number, number]; min: number; max: number }> = {
-  exterior: { pos: [80, 66, 90], target: [0, 10, -6], min: 40, max: 240 },
-  interior: { pos: [4, 68, 58], target: [0, 0, -2], min: 24, max: 140 },
+type Preset = { pos: [number, number, number]; target: [number, number, number]; min: number; max: number };
+// Sudut pandang (arah) + target per tahap; jarak dihitung agar pas di layar (portrait & landscape).
+const SPEC: Record<Stage, { dir: [number, number, number]; target: [number, number, number]; r: number }> = {
+  exterior: { dir: [0.62, 0.5, 0.72], target: [0, 13, 0], r: 66 },
+  interior: { dir: [0.12, 1.0, 0.66], target: [0, 2, 1], r: 50 },
 };
+function computePreset(stage: Stage, aspect: number): Preset {
+  const { dir, target, r } = SPEC[stage];
+  const len = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+  const d: [number, number, number] = [dir[0] / len, dir[1] / len, dir[2] / len];
+  const vFov = (45 * Math.PI) / 180;
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * (aspect || 1));
+  const distV = r / Math.sin(vFov / 2);
+  const distH = r / Math.sin(hFov / 2);
+  const dist = Math.max(distV, distH) * 0.92;
+  return {
+    pos: [target[0] + d[0] * dist, target[1] + d[1] * dist, target[2] + d[2] * dist],
+    target,
+    min: r * 0.6,
+    max: r * 5,
+  };
+}
 
 /** Animasi transisi kamera halus antar tahap (eksterior <-> interior). */
-function CameraRig({ stage }: { stage: Stage }) {
+function CameraRig({ stage, preset }: { stage: Stage; preset: Preset }) {
   const { camera, controls } = useThree();
   const anim = useRef({
     active: false,
@@ -38,7 +56,7 @@ function CameraRig({ stage }: { stage: Stage }) {
   });
 
   useEffect(() => {
-    const p = PRESETS[stage];
+    const p = preset;
     const ctrl = controls as unknown as { target?: THREE.Vector3 } | null;
     anim.current = {
       active: true,
@@ -48,7 +66,7 @@ function CameraRig({ stage }: { stage: Stage }) {
       fromTarget: ctrl?.target ? ctrl.target.clone() : new THREE.Vector3(0, 0, 0),
       toTarget: new THREE.Vector3(p.target[0], p.target[1], p.target[2]),
     };
-  }, [stage, camera, controls]);
+  }, [stage, preset, camera, controls]);
 
   useFrame((_, dt) => {
     const a = anim.current;
@@ -69,7 +87,7 @@ function CameraRig({ stage }: { stage: Stage }) {
 }
 
 /** Menyediakan kontrol imperatif (putar kiri/kanan, reset) untuk UI di luar Canvas. */
-function ApiBridge({ stage, apiRef }: { stage: Stage; apiRef?: React.MutableRefObject<CanvasApi | null> }) {
+function ApiBridge({ stage, preset, apiRef }: { stage: Stage; preset: Preset; apiRef?: React.MutableRefObject<CanvasApi | null> }) {
   const { camera, controls } = useThree();
   useEffect(() => {
     if (!apiRef) return;
@@ -87,7 +105,7 @@ function ApiBridge({ stage, apiRef }: { stage: Stage; apiRef?: React.MutableRefO
         if (ctrl) ctrl.update();
       },
       reset: () => {
-        const p = PRESETS[stage];
+        const p = preset;
         const ctrl = getCtrl();
         camera.position.set(p.pos[0], p.pos[1], p.pos[2]);
         if (ctrl) {
@@ -101,7 +119,7 @@ function ApiBridge({ stage, apiRef }: { stage: Stage; apiRef?: React.MutableRefO
     return () => {
       if (apiRef) apiRef.current = null;
     };
-  }, [stage, camera, controls, apiRef]);
+  }, [stage, preset, camera, controls, apiRef]);
   return null;
 }
 
@@ -126,6 +144,29 @@ class CanvasBoundary extends React.Component<
   }
 }
 
+/** Menghitung framing sesuai rasio layar (portrait/landscape) & meneruskan ke kontrol. */
+function SceneControls({ stage, apiRef }: { stage: Stage; apiRef?: React.MutableRefObject<CanvasApi | null> }) {
+  const size = useThree((st) => st.size);
+  const aspect = size.width / Math.max(size.height, 1);
+  const preset = computePreset(stage, aspect);
+  return (
+    <>
+      <CameraRig stage={stage} preset={preset} />
+      <ApiBridge stage={stage} preset={preset} apiRef={apiRef} />
+      <OrbitControls
+        makeDefault
+        enableDamping
+        dampingFactor={0.08}
+        enablePan
+        minDistance={preset.min}
+        maxDistance={preset.max}
+        maxPolarAngle={Math.PI * 0.495}
+        target={preset.target as unknown as [number, number, number]}
+      />
+    </>
+  );
+}
+
 /**
  * CampusCanvas3D — pembungkus utama <Canvas> Three.js.
  * Pencahayaan realistis (ambient + directional dengan bayangan lembut),
@@ -138,14 +179,14 @@ export default function CampusCanvas3D({ stage, onSelectRoom, activeRoom, apiRef
 
   if (!webgl) return fallback;
 
-  const preset = PRESETS[stage];
+  const initial = computePreset(stage, 1.4);
 
   return (
     <CanvasBoundary fallback={fallback}>
       <Canvas
         shadows
         dpr={[1, 2]}
-        camera={{ position: preset.pos, fov: 45, near: 0.1, far: 2000 }}
+        camera={{ position: initial.pos, fov: 45, near: 0.1, far: 2000 }}
         gl={{ antialias: true, alpha: true }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -183,18 +224,7 @@ export default function CampusCanvas3D({ stage, onSelectRoom, activeRoom, apiRef
           <ContactShadows position={[0, 0.05, 0]} opacity={0.32} scale={200} blur={2.4} far={60} resolution={1024} color="#1e293b" />
         </Suspense>
 
-        <CameraRig stage={stage} />
-        <ApiBridge stage={stage} apiRef={apiRef} />
-        <OrbitControls
-          makeDefault
-          enableDamping
-          dampingFactor={0.08}
-          enablePan
-          minDistance={preset.min}
-          maxDistance={preset.max}
-          maxPolarAngle={Math.PI * 0.495}
-          target={preset.target as unknown as [number, number, number]}
-        />
+        <SceneControls stage={stage} apiRef={apiRef} />
       </Canvas>
     </CanvasBoundary>
   );
