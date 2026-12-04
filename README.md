@@ -1,42 +1,40 @@
 # Tuntun — Tur Kampus 3D & Navigasi Inklusif
 
-Aplikasi web responsif (dapat dipasang sebagai PWA) untuk **tur kampus 3D interaktif & navigasi indoor ramah disabilitas** berbasis **BLE Beacon**. Universal untuk berbagai kampus di Indonesia.
+Aplikasi web (PWA-ready) untuk **tur kampus 3D interaktif & navigasi indoor ramah disabilitas** berbasis **BLE Beacon**. Universal untuk kampus di Indonesia.
 
 Lokasi uji coba aktif: **Universitas Islam Indonesia — Gedung Laboratorium FTI (Gedung Selatan) Lantai 4**.
 
 ## Teknologi
-- HTML + CSS + JavaScript (tanpa build step), ikon **Lucide**, font Plus Jakarta Sans.
-- **Three.js** (WebGL) + OrbitControls untuk kanvas 3D eksterior & interior.
-- **Web Speech API** (`id-ID`) untuk Panduan Suara TTS.
-- Simulasi **Web Bluetooth** (pembacaan RSSI 5 unit ESP32 BLE Beacon).
+- **React + Vite + TypeScript**
+- **Three.js** via **@react-three/fiber** + **@react-three/drei** (`Canvas`, `OrbitControls`, `Html`, `useGLTF`, `ContactShadows`)
+- **lucide-react** (ikon)
+- **Web Speech API** (`id-ID`) untuk Panduan Suara TTS
+- Simulasi **Web Bluetooth** (RSSI 5 unit ESP32 BLE Beacon)
+
+## Struktur komponen 3D (`src/components/three/`)
+- `CampusCanvas3D.tsx` — `<Canvas>` utama, pencahayaan realistis (ambient + directional + bayangan lembut), OrbitControls 360°, transisi kamera halus, Suspense, deteksi WebGL otomatis + error boundary.
+- `ExteriorBuilding3D.tsx` — model prosedural Gedung FTI UII berbentuk U. **Slot `useGLTF`** siap: set `GLB_URL` ke file `.glb` dari Blender (letakkan di `public/models/`).
+- `InteriorFloor43D.tsx` — interior Lantai 4: dinding semi-transparan, koridor hijau ramah kursi roda, 5 BLE Beacon menyala, blok ruangan hover + klik.
+- `RoomLabelBillboard.tsx` — label ruangan via `<Html>` drei (billboard, selalu tegak).
+- `WebGLFallback.tsx` — fallback gambar 3D gedung + tombol pilih ruangan bila WebGL tidak didukung (tanpa kotak error kosong).
+
+## Halaman
+- **Landing Page** (`/`) — perkenalan, hero 2 kolom, fitur, cara kerja, kampus, footer.
+- **Login** — tab peran (Pengunjung/Admin), form email & sandi (simulasi), Daftar Akun, Mode Tamu.
+- **Aplikasi**: Beranda, Tur 3D (2 tahap: eksterior → interior), Navigasi BLE, Info Ruang, Aksesibilitas.
+- **Mode Kontras Tinggi** (#09090B + #FACC15) & **TTS id-ID** aktif di semua halaman.
 
 ## Menjalankan lokal
-Buka `index.html` langsung, atau jalankan server statis:
-
 ```bash
-python -m http.server 8777
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # hasil di dist/
+npm run preview  # pratinjau hasil build
 ```
 
-Lalu buka http://localhost:8777
+## Deploy (GitHub Pages via Actions)
+Situs dibangun oleh Vite. Workflow `.github/workflows/deploy.yml` otomatis build & deploy ke GitHub Pages pada setiap push ke `main`.
 
-## Deploy (GitHub Pages)
-Situs statis dengan `index.html` di root — siap dipublikasikan lewat **Settings → Pages → Deploy from a branch → main / (root)**.
+Live: https://zahramaziluna.github.io/tuntuns3d/
 
-Situs live: https://zahramaziluna.github.io/tuntuns3d/
-
-## Fitur
-- **5 halaman**: Beranda, Tur 3D, Navigasi BLE, Info Ruang, Aksesibilitas.
-- **Tur 3D 2 tahap**: eksterior gedung U FTI → interior Lantai 4 (Three.js, label billboard, kontrol putar & zoom, klik ruangan).
-- **Navigasi BLE**: peta 2D sinkron dengan interior 3D, 5 kartu RSSI live (dBm), simulasi 4 titik, deteksi kedatangan otomatis (Titik 4 / B4 = -48 dBm).
-- **Mode Kontras Tinggi** (hitam #09090B / kuning #FACC15) menyeluruh + pengatur ukuran teks.
-- Warna kategori konsisten: Lift #1E3A8A, Ruang/Lab #D97706, Koridor #059669, Toilet #0F766E, Tangga #475569.
-
-## Struktur
-```
-index.html            kerangka aplikasi
-styles.css            desain & tema (light + high-contrast)
-app.js                logika: Three.js, BLE, TTS, navigasi
-vendor/lucide.js      ikon Lucide (lokal)
-vendor/three.min.js   Three.js r128 (lokal)
-vendor/OrbitControls.js
-```
+> Catatan: pada **Settings → Pages → Source** pilih **GitHub Actions** agar workflow ini yang dipakai.
