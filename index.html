@@ -98,14 +98,14 @@
             <div class="card preview-card">
               <div class="preview-head">
                 <span class="tile tile-indigo"><i data-lucide="eye"></i></span>
-                <div>
+                <div class="preview-headtext">
                   <div class="card-title">Pratinjau Tampilan &amp; Suara Aktif</div>
-                  <div class="card-sub" id="previewModeLabel">Mode Standar • Panduan Suara ON</div>
+                  <div class="status-badges" id="previewModeBadges"></div>
                 </div>
               </div>
               <div class="preview-box" id="previewBox">
                 <span class="preview-chip"><i data-lucide="sparkles"></i> Contoh teks</span>
-                <p class="preview-text" id="previewText">“Selamat datang di Tuntun. Aplikasi siap menuntun Anda menuju Lab Robotika Lt. 4 dengan rute ramah kursi roda.”</p>
+                <p class="preview-text" id="previewText">“Selamat datang di Tuntun. Aplikasi siap menuntun Anda menuju Laboratorium Robotika dan Inovasi Lt. 4 dengan rute ramah kursi roda.”</p>
               </div>
               <button class="btn btn-outline btn-block" id="btnTestVoice">
                 <i data-lucide="volume-2"></i>
@@ -192,7 +192,7 @@
               </div>
               <div class="loc-rows">
                 <div class="loc-row"><i data-lucide="map-pin"></i><span>Jl. Kaliurang KM 14,5, Sleman, Yogyakarta</span></div>
-                <div class="loc-row"><i data-lucide="clock"></i><span>Buka: Senin–Jumat, 08.00–16.00</span></div>
+                <div class="loc-row"><i data-lucide="clock"></i><span>Buka: Senin-Jumat, 08.00-16.00 WIB</span></div>
               </div>
               <div class="loc-foot">
                 <span class="badge badge-emerald"><i data-lucide="person-standing"></i> Akses Kursi Roda Tersedia</span>
@@ -232,8 +232,8 @@
             </div>
             <div class="quick-grid" id="quickGrid">
               <button class="quick-card" data-quick-room="robotika">
-                <span class="quick-ic tile-indigo"><i data-lucide="bot"></i></span>
-                <span class="quick-title">Laboratorium Robotika &amp; Inovasi</span>
+                <span class="quick-ic tile-orange"><i data-lucide="bot"></i></span>
+                <span class="quick-title">Laboratorium Robotika dan Inovasi</span>
                 <span class="quick-meta"><i data-lucide="map-pin"></i> Lt. 4 • Sayap Barat</span>
                 <span class="quick-go"><i data-lucide="chevron-right"></i></span>
               </button>
@@ -287,13 +287,15 @@
               <span class="legend-item"><span class="sw sw-green"></span> Jalur Kursi Roda</span>
               <span class="legend-item"><span class="sw sw-blue"></span> Lift</span>
               <span class="legend-item"><span class="sw sw-orange"></span> Ruang / Lab</span>
+              <span class="legend-item"><span class="sw sw-teal"></span> Toilet Aksesibel</span>
+              <span class="legend-item"><span class="sw sw-stairs"></span> Tangga</span>
             </div>
 
             <!-- pin cepat -->
             <div class="section-head"><h3 class="section-title">Pin Cepat</h3></div>
             <div class="pin-grid" id="pinGrid">
               <button class="pin-btn" data-pin="lift"><i data-lucide="arrow-up-down"></i> Lift Lt. 4</button>
-              <button class="pin-btn" data-pin="robotika"><i data-lucide="bot"></i> Lab Robotika &amp; Inovasi</button>
+              <button class="pin-btn" data-pin="robotika"><i data-lucide="bot"></i> Laboratorium Robotika dan Inovasi</button>
               <button class="pin-btn" data-pin="0405"><i data-lucide="presentation"></i> Ruang 04.05 GB</button>
               <button class="pin-btn" data-pin="0406"><i data-lucide="presentation"></i> Ruang 04.06 GB</button>
             </div>
@@ -326,7 +328,7 @@
                 <span class="dd-main">
                   <span class="dd-flag"><i data-lucide="bot"></i></span>
                   <span class="dd-labels">
-                    <span class="dd-title" id="destTitle">Laboratorium Robotika &amp; Inovasi</span>
+                    <span class="dd-title" id="destTitle">Laboratorium Robotika dan Inovasi</span>
                     <span class="dd-sub" id="destSub">24 m • estimasi ±1 menit</span>
                   </span>
                 </span>
@@ -334,7 +336,7 @@
               </button>
               <div class="dropdown-menu" id="destMenu" role="listbox">
                 <button class="dd-item active" data-dest="robotika" role="option">
-                  <span><i data-lucide="bot"></i> Laboratorium Robotika &amp; Inovasi</span>
+                  <span><i data-lucide="bot"></i> Laboratorium Robotika dan Inovasi</span>
                   <span class="dd-badge">24 m • ±1 mnt</span>
                 </button>
                 <button class="dd-item" data-dest="0405" role="option">
@@ -464,7 +466,7 @@
           </section>
 
           <!-- ================= 5. INFO LAB ================= -->
-          <section class="screen" id="screen-info" data-screen="info" aria-label="Halaman Info Lab">
+          <section class="screen" id="screen-info" data-screen="info" aria-label="Halaman Info Ruang">
             <div class="screen-head">
               <div>
                 <h2 class="screen-title">Info Ruang &amp; Lab</h2>
@@ -495,7 +497,7 @@
           <button class="nav-btn active" data-tab="beranda" aria-label="Beranda"><i data-lucide="home"></i><span>Beranda</span></button>
           <button class="nav-btn" data-tab="tur" aria-label="Tur 3D"><i data-lucide="boxes"></i><span>Tur 3D</span></button>
           <button class="nav-btn" data-tab="navigasi" aria-label="Navigasi"><i data-lucide="navigation"></i><span>Navigasi</span></button>
-          <button class="nav-btn" data-tab="info" aria-label="Info Lab"><i data-lucide="info"></i><span>Info Lab</span></button>
+          <button class="nav-btn" data-tab="info" aria-label="Info Ruang"><i data-lucide="info"></i><span>Info Ruang</span></button>
         </nav>
 
         <!-- ===== SHEETS / MODALS (inside phone) ===== -->
@@ -526,11 +528,11 @@
           <div class="arrival-card">
             <div class="arrival-ic"><i data-lucide="map-pin-check"></i></div>
             <div class="arrival-title" id="arrivalTitle">Anda Tiba di Tujuan!</div>
-            <p class="arrival-sub" id="arrivalSub">Lab Robotika &amp; Inovasi • B4 terdeteksi -48 dBm</p>
+            <p class="arrival-sub" id="arrivalSub">Laboratorium Robotika dan Inovasi • B4 terdeteksi -48 dBm</p>
             <div class="arrival-room" id="arrivalRoom">
-              <span class="tile tile-indigo"><i data-lucide="bot"></i></span>
+              <span class="tile tile-orange"><i data-lucide="bot"></i></span>
               <div>
-                <div class="card-title" id="arrivalRoomName">Laboratorium Robotika &amp; Inovasi</div>
+                <div class="card-title" id="arrivalRoomName">Laboratorium Robotika dan Inovasi</div>
                 <div class="card-sub">Lantai 4 • Gedung Lab FTI UII</div>
               </div>
             </div>

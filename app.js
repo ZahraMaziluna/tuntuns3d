@@ -27,12 +27,12 @@
       name: 'Laboratorium Robotika dan Inovasi',
       cat: 'Laboratorium • Sayap Barat • Lt. 4',
       icon: 'bot',
-      hero: 'rh-indigo',
+      hero: 'rh-orange',
       type: 'lab',
       location: 'Lantai 4 Gedung Laboratorium FTI UII (Gedung Selatan)',
       head: 'Husein Mubarok, S.T., M.Eng.',
       laboran: 'Bayu Muhammad Aslam, AMd.',
-      hours: 'Senin–Jumat, 08.00–16.00 WIB',
+      hours: 'Senin-Jumat, 08.00-16.00 WIB',
       access: 'Ramah Kursi Roda — Akses datar penuh dari Lift Lt. 4 tanpa tangga, pintu lebar 100 cm.',
       praktikum: ['Fisika 1', 'Fisika 2', 'Robotika', 'Capstone Design'],
     },
@@ -72,8 +72,8 @@
 
   const DESTS = {
     robotika: {
-      name: 'Laboratorium Robotika & Inovasi',
-      short: 'Lab Robotika',
+      name: 'Laboratorium Robotika dan Inovasi',
+      short: 'Laboratorium Robotika dan Inovasi',
       meta: '24 m • estimasi ±1 menit',
       icon: 'bot',
       room: 'robotika',
@@ -83,12 +83,12 @@
         { x: 61, y: 175, label: 'Lift Lt. 4', beacon: 'B1', kicker: 'Titik 1 • Lift Lt. 4', banner: 'Keluar dari lift Lt. 4, lalu hadap ke arah koridor utama.' },
         { x: 61, y: 130, label: 'Koridor Utama', beacon: 'B2', kicker: 'Titik 2 • Koridor Utama', banner: 'Telusuri koridor datar ±10 meter; permukaan rata tanpa tangga.' },
         { x: 70, y: 130, label: 'Persimpangan', beacon: 'B3', kicker: 'Titik 3 • Persimpangan', banner: 'Di persimpangan ambil arah kiri menuju sayap barat, lalu lurus.' },
-        { x: 70, y: 92, label: 'Pintu Tujuan', beacon: 'B4', kicker: 'Titik 4 • Pintu Tujuan', banner: 'Anda tiba di pintu Lab Robotika & Inovasi. Pintu lebar 100 cm.' },
+        { x: 70, y: 92, label: 'Pintu Tujuan', beacon: 'B4', kicker: 'Titik 4 • Pintu Tujuan', banner: 'Anda tiba di pintu Laboratorium Robotika dan Inovasi. Pintu lebar 100 cm.' },
       ],
     },
     '0405': {
       name: 'Ruang 04.05 GB',
-      short: 'Ruang 04.05',
+      short: 'Ruang 04.05 GB',
       meta: '18 m • estimasi ±1 menit',
       icon: 'presentation',
       room: '0405',
@@ -103,7 +103,7 @@
     },
     '0406': {
       name: 'Ruang 04.06 GB',
-      short: 'Ruang 04.06',
+      short: 'Ruang 04.06 GB',
       meta: '22 m • estimasi ±1 menit',
       icon: 'presentation',
       room: '0406',
@@ -122,7 +122,7 @@
     lift: { title: 'Lift Utama Lt. 4', sub: 'Penghubung aksesibel', icon: 'arrow-up-down', tile: 'tile-indigo',
       desc: 'Lift aksesibel menghubungkan lantai dasar ke Lt. 4. Dilengkapi tombol braille & suara serta pintu lebar untuk kursi roda.',
       facts: ['Akses Kursi Roda', 'Braille & Suara', 'Kapasitas 8 orang'], target: 'navigasi' },
-    robotika: { title: 'Lab Robotika & Inovasi', sub: 'Sayap Barat • Lt. 4', icon: 'bot', tile: 'tile-orange',
+    robotika: { title: 'Laboratorium Robotika dan Inovasi', sub: 'Sayap Barat • Lt. 4', icon: 'bot', tile: 'tile-orange',
       desc: 'Laboratorium riset robotika dengan jalur datar penuh dari lift, pintu lebar 100 cm, dan area praktikum yang lapang.',
       facts: ['Pintu 100 cm', '4 Praktikum', 'Ramah Kursi Roda'], target: 'robotika' },
     '0405': { title: 'Ruang 04.05 GB', sub: 'Sayap Timur • Lt. 4', icon: 'presentation', tile: 'tile-orange',
@@ -206,13 +206,20 @@
     updatePreview();
   }
   function updatePreview() {
-    const label = $('#previewModeLabel');
+    const badges = $('#previewModeBadges');
     const txt = $('#previewText');
-    if (!label || !txt) return;
-    label.textContent = `${state.highContrast ? 'Mode Kontras Tinggi' : 'Mode Standar'} • Panduan Suara ${state.tts ? 'ON' : 'OFF'} • Rute Kursi Roda ${state.wheelchair ? 'ON' : 'OFF'}`;
+    if (!badges || !txt) return;
+    const chip = (on, icon, label) =>
+      `<span class="status-badge ${on ? 'sb-on' : 'sb-off'}"><i data-lucide="${icon}"></i>${label}</span>`;
+    badges.innerHTML = [
+      chip(state.highContrast, 'contrast', state.highContrast ? 'Kontras Tinggi' : 'Standar'),
+      chip(state.tts, 'volume-2', state.tts ? 'Suara Aktif' : 'Suara Mati'),
+      chip(state.wheelchair, 'person-standing', state.wheelchair ? 'Rute Kursi Roda' : 'Rute Umum'),
+    ].join('');
     txt.textContent = state.highContrast
       ? '“Mode Kontras Tinggi aktif: latar hitam dan teks kuning memudahkan pembacaan bagi pengguna low-vision.”'
-      : '“Selamat datang di Tuntun. Aplikasi siap menuntun Anda menuju Lab Robotika Lt. 4 dengan rute ramah kursi roda.”';
+      : '“Selamat datang di Tuntun. Aplikasi siap menuntun Anda menuju Laboratorium Robotika dan Inovasi Lt. 4 dengan rute ramah kursi roda.”';
+    icons();
   }
 
   /* ---------------- AKSES ---------------- */
@@ -303,11 +310,11 @@
     { id: 'tangga', label: 'Tangga', x: 330, y: 135, w: 75, d: 55, h: 16, c: 'stairs' },
   ];
   const ISO_COLORS = {
-    corridor: { top: '#34d399', l: '#0ea371', r: '#10b981' },
-    lift: { top: '#60a5fa', l: '#2563eb', r: '#3b82f6' },
-    room: { top: '#fb923c', l: '#ea580c', r: '#f97316' },
-    teal: { top: '#2dd4bf', l: '#0d9488', r: '#14b8a6' },
-    stairs: { top: '#cbd5e1', l: '#94a3b8', r: '#aab6c6' },
+    corridor: { top: '#34d399', l: '#047857', r: '#059669' },
+    lift: { top: '#3b82f6', l: '#1E3A8A', r: '#1e40af' },
+    room: { top: '#f59e0b', l: '#B45309', r: '#D97706' },
+    teal: { top: '#14b8a6', l: '#115E59', r: '#0F766E' },
+    stairs: { top: '#94a3b8', l: '#334155', r: '#475569' },
   };
   const ISO_A = Math.PI / 6;
   function proj(x, y, z) {
@@ -475,9 +482,9 @@
       <text x="61" y="206" text-anchor="middle" class="nm-lift-label">Lt. 4</text>
       <rect x="240" y="168" width="80" height="54" rx="8" class="nm-stairs"></rect>
       <g class="nm-stairs-ic" transform="translate(280,186)">
-        <circle r="10" fill="#ef4444" opacity="0.14"></circle>
-        <circle r="7" fill="none" stroke="#ef4444" stroke-width="2"></circle>
-        <line x1="-4.5" y1="4.5" x2="4.5" y2="-4.5" stroke="#ef4444" stroke-width="2"></line>
+        <circle r="10" fill="#475569" opacity="0.14"></circle>
+        <circle r="7" fill="none" stroke="#475569" stroke-width="2"></circle>
+        <line x1="-4.5" y1="4.5" x2="4.5" y2="-4.5" stroke="#475569" stroke-width="2"></line>
       </g>
       <text x="280" y="212" text-anchor="middle" class="nm-stairs-label">Tangga (Dihindari)</text>
       <path id="navRoute" class="nm-route" d="${d.route}" fill="none"></path>
@@ -619,7 +626,7 @@
     $('#arrivalSub').textContent = `${d.short} • B4 terdeteksi -48 dBm`;
     $('#arrivalRoomName').textContent = room.name;
     const roomIcon = $('#arrivalRoom .tile');
-    roomIcon.className = 'tile ' + (d.room === 'robotika' ? 'tile-indigo' : 'tile-orange');
+    roomIcon.className = 'tile tile-orange';
     roomIcon.innerHTML = `<i data-lucide="${room.icon}"></i>`;
     icons();
     $('#arrivalModal').hidden = false;
