@@ -12,9 +12,6 @@ export interface User {
 }
 
 interface AppCtx {
-  theme: 'light' | 'high';
-  highContrast: boolean;
-  toggleContrast: () => void;
   tts: boolean;
   toggleTts: () => void;
   wheelchair: boolean;
@@ -56,7 +53,6 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [highContrast, setHighContrast] = useState(false);
   const [tts, setTts] = useState(true);
   const [wheelchair, setWheelchair] = useState(true);
   const [textSize, setTextSizeState] = useState<TextSize>('normal');
@@ -66,9 +62,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
 
+  // Tuntun terkunci pada tampilan terang (light mode) yang bersih & konsisten.
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', highContrast ? 'high' : 'light');
-  }, [highContrast]);
+    document.documentElement.setAttribute('data-theme', 'light');
+  }, []);
   useEffect(() => {
     document.documentElement.setAttribute('data-size', textSize === 'large' ? 'large' : 'normal');
   }, [textSize]);
@@ -96,9 +93,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [tts, speak]
   );
 
-  const toggleContrast = useCallback(() => {
-    setHighContrast((v) => !v);
-  }, []);
   const toggleTts = useCallback(() => {
     setTts((v) => {
       if (v) {
@@ -144,9 +138,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const value: AppCtx = {
-    theme: highContrast ? 'high' : 'light',
-    highContrast,
-    toggleContrast,
     tts,
     toggleTts,
     wheelchair,

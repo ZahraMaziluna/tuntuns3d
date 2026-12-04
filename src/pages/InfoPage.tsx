@@ -68,7 +68,7 @@ function ClassDetail({ r }: { r: RoomInfo }) {
   );
 }
 
-function SideInfo({ r }: { r: RoomInfo }) {
+function SideInfo({ r, onNavigate }: { r: RoomInfo; onNavigate: () => void }) {
   return (
     <div className="room-side">
       <div className="side-card">
@@ -87,6 +87,9 @@ function SideInfo({ r }: { r: RoomInfo }) {
           <div className="side-row"><MapPin size={15} /><span>{r.type === 'lab' ? 'Sayap Barat — seberang Lift Lt. 4' : 'Sayap Timur — ujung koridor timur'}</span></div>
         </div>
       </div>
+      <button className="btn btn-emerald btn-block btn-lg" onClick={onNavigate}>
+        <Navigation size={18} /> Arahkan ke Sini (Navigasi BLE)
+      </button>
     </div>
   );
 }
@@ -117,12 +120,8 @@ export default function InfoPage({ room, setRoom, onNavigate }: { room: string; 
 
       <div className="room-content">
         {r.type === 'lab' ? <LabDetail r={r} /> : <ClassDetail r={r} />}
-        <SideInfo r={r} />
+        <SideInfo r={r} onNavigate={onNavigate} />
       </div>
-
-      <button className="btn btn-emerald btn-block btn-lg" onClick={onNavigate}>
-        <Navigation size={18} /> Arahkan ke Sini (Navigasi BLE)
-      </button>
     </div>
   );
 }

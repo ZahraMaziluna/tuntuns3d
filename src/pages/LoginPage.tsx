@@ -64,10 +64,10 @@ export default function LoginPage({ onBack }: Props) {
         {/* role tabs */}
         <div className="role-tabs">
           <button className={`role-tab ${role === 'pengunjung' ? 'active' : ''}`} onClick={() => setRole('pengunjung')} type="button">
-            <UserRound size={17} /> Pengunjung / Mahasiswa
+            <UserRound size={17} /> Pengunjung
           </button>
           <button className={`role-tab ${role === 'admin' ? 'active' : ''}`} onClick={() => setRole('admin')} type="button">
-            <GraduationCap size={17} /> Admin Kampus
+            <GraduationCap size={17} /> Admin
           </button>
         </div>
 
@@ -127,7 +127,7 @@ export default function LoginPage({ onBack }: Props) {
           <div className="lsc-badge"><ShieldCheck size={15} /> Aksesibel untuk semua</div>
           <h3 className="lsc-title">Ramah kursi roda, low-vision, &amp; pengguna baru.</h3>
           <ul className="lsc-list">
-            <li><Compass size={16} /> Mode Kontras Tinggi hitam–kuning</li>
+            <li><Compass size={16} /> Antarmuka terang &amp; bersih</li>
             <li><Compass size={16} /> Panduan suara Bahasa Indonesia</li>
             <li><Compass size={16} /> Rute datar tanpa tangga</li>
             <li><Compass size={16} /> Info ruang muncul otomatis</li>

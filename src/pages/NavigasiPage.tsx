@@ -48,12 +48,13 @@ function NavMap({ destKey, simStep }: { destKey: string; simStep: number }) {
       <text x="60" y="200" textAnchor="middle" className="nm-lift-label">Lift</text>
       <text x="60" y="213" textAnchor="middle" className="nm-lift-label">Lt. 4</text>
       <rect x="256" y="156" width="80" height="82" rx="8" className="nm-stairs" />
-      <g transform="translate(296,184)">
+      <g transform="translate(296,182)">
         <circle r="10" fill="#475569" opacity="0.14" />
         <circle r="7" fill="none" stroke="#475569" strokeWidth="2" />
         <line x1="-4.5" y1="4.5" x2="4.5" y2="-4.5" stroke="#475569" strokeWidth="2" />
       </g>
-      <text x="296" y="218" textAnchor="middle" className="nm-stairs-label">Tangga (Dihindari)</text>
+      <text x="296" y="210" textAnchor="middle" className="nm-stairs-label">Tangga</text>
+      <text x="296" y="222" textAnchor="middle" className="nm-stairs-label">(Dihindari)</text>
       {/* route */}
       <path className="nm-route" d={ROUTE[destKey]} fill="none" />
       {/* beacons */}
