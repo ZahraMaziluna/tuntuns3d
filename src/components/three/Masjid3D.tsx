@@ -318,7 +318,7 @@ export default function Masjid3D({ scrollProgressRef }: { scrollProgressRef: Rea
     <MasjidBoundary onFail={() => setFailed(true)}>
       <Canvas
         dpr={[1, 1.5]}
-        camera={{ position: [0, 8.2, 31], fov: 44, near: 0.5, far: 400 }}
+        camera={{ position: [0, 9.0, 39], fov: 46, near: 0.5, far: 400 }}
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
