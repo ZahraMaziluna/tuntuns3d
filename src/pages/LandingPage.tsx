@@ -48,7 +48,7 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
 
   const readIntro = () => {
     speak(
-      'Selamat datang di Tuntun. Kenali kampus dari rumah, bernavigasi aman di dalam gedung. Pada zona uji coba Lantai 4 Gedung Lab F T I U I I, 6 titik pintu terpetakan dengan 5 unit E S P 32 B L E Beacon, sedangkan area Tangga Timur ditandai bebas beacon dan dihindari untuk kursi roda.'
+      'Selamat datang di Tuntun. Kenali kampus dari rumah, bernavigasi aman di dalam gedung. Tuntun menghadirkan tur kampus tiga dimensi, navigasi indoor berbasis E S P 32 B L E Beacon, serta panduan suara Bahasa Indonesia yang dirancang universal untuk seluruh area gedung dan berbagai kampus di Indonesia. Saat ini zona uji coba aktif berada di Lab F T I U I I Lantai 4 dengan enam titik pintu terpetakan oleh lima unit B L E Beacon.'
     );
   };
 
@@ -60,17 +60,16 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
       <section className="landing-hero" ref={heroRef}>
         <div className="wrap hero2">
           <div className="hero2-left">
-            <span className="landing-badge"><Sparkles size={15} /> Tur Kampus 3D &amp; Navigasi Inklusif · PKM-KC</span>
+            <span className="landing-badge"><Sparkles size={15} /> Platform Tur Kampus 3D &amp; Navigasi Inklusif</span>
             <h1 className="landing-title">Kenali Kampus dari Rumah, Bernavigasi Aman di Dalam Gedung.</h1>
             <p className="landing-sub">
-              Tuntun menghadirkan <b>tur kampus 3D (WebGL)</b>, <b>navigasi indoor berbasis BLE Beacon</b>,
-              dan <b>panduan suara TTS Bahasa Indonesia</b> — langsung di browser tanpa aplikasi tambahan.
-              Pada zona uji coba Lantai 4 FTI UII, <b>6 titik pintu terpetakan dengan 5 unit ESP32 BLE Beacon</b>{' '}
-              (area Tangga Timur ditandai bebas beacon &amp; dihindari untuk kursi roda).
+              Tuntun memadukan <b>tur kampus 3D (WebGL)</b>, <b>navigasi indoor berbasis ESP32 BLE Beacon</b>,
+              dan <b>panduan suara TTS Bahasa Indonesia</b> — dirancang universal untuk berbagai gedung dan
+              kampus di Indonesia, langsung di browser tanpa memasang aplikasi.
             </p>
             <div className="landing-cta">
               <button className="btn btn-primary btn-lg" onClick={() => go('zona')}>
-                <span>Jelajahi Lab FTI Lt. 4</span><ArrowRight size={18} />
+                <span>Jelajahi Zona Kampus</span><ArrowRight size={18} />
               </button>
               <button className="btn btn-outline btn-lg" onClick={onMasuk}>
                 <Play size={17} /><span>Masuk / Mode Tamu</span>
@@ -214,28 +213,28 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
           <div className="landing-section-head">
             <span className="eyebrow">Alur Penggunaan</span>
             <h2 className="landing-h2">3 Langkah Cara Kerja Tuntun</h2>
-            <p className="landing-lead">Satu aplikasi web lintas perangkat untuk tur jarak jauh dari rumah maupun navigasi indoor langsung di lokasi.</p>
+            <p className="landing-lead">Satu aplikasi web lintas perangkat untuk tur jarak jauh dari rumah maupun navigasi indoor langsung di berbagai gedung kampus.</p>
           </div>
           <div className="how-grid">
             <div className="how-step micro-card">
               <span className="how-num">01</span>
               <span className="how-ic"><Compass size={24} /></span>
-              <h3 className="how-title">Pilih Mode &amp; Kampus</h3>
-              <p className="how-text">Buka Tur 3D untuk mengenal tata letak 6 pintu Lantai 4 dari rumah, atau pilih Navigasi BLE saat berada di Gedung Lab FTI UII.</p>
+              <h3 className="how-title">Pilih Kampus &amp; Zona</h3>
+              <p className="how-text">Buka Tur 3D untuk mengenal tata letak ruang dari rumah, atau aktifkan Navigasi BLE saat tiba di gedung kampus tujuan.</p>
             </div>
             <span className="how-arrow" aria-hidden="true"><ChevronRight size={24} /></span>
             <div className="how-step micro-card">
               <span className="how-num">02</span>
               <span className="how-ic" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}><Bluetooth size={24} /></span>
-              <h3 className="how-title">Baca Sinyal 5 BLE Beacon</h3>
-              <p className="how-text">Web Bluetooth membaca RSSI dari 5 beacon (B1–B5) di sepanjang koridor datar sambil menghindari area Tangga Timur yang bebas beacon.</p>
+              <h3 className="how-title">Baca Sinyal BLE Beacon</h3>
+              <p className="how-text">Web Bluetooth membaca RSSI dari simpul ESP32 BLE di sepanjang koridor datar sambil menghindari area tangga.</p>
             </div>
             <span className="how-arrow" aria-hidden="true"><ChevronRight size={24} /></span>
             <div className="how-step micro-card">
               <span className="how-num">03</span>
               <span className="how-ic" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Volume2 size={24} /></span>
               <h3 className="how-title">Tiba &amp; Info Ruang Otomatis</h3>
-              <p className="how-text">Saat tiba di depan pintu tujuan (-48 dBm), panduan suara TTS menyapa Anda dan kartu Info Laboratorium langsung terbuka.</p>
+              <p className="how-text">Saat tiba di depan pintu tujuan (-48 dBm), panduan suara TTS menyapa Anda dan kartu Info Ruang langsung terbuka.</p>
             </div>
           </div>
         </div>
@@ -247,7 +246,9 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
           <div className="landing-section-head">
             <span className="eyebrow">Zona Interaktif</span>
             <h2 className="landing-h2">Zona yang siap dijelajahi</h2>
-            <p className="landing-lead">6 titik pintu terpetakan dengan 5 unit ESP32 BLE Beacon (area Tangga Timur ditandai bebas beacon &amp; dihindari untuk kursi roda).</p>
+            <p className="landing-lead">
+              Prototipe aktif di Lab FTI UII Lantai 4 (6 titik pintu terpetakan dengan 5 unit ESP32 BLE Beacon — area Tangga Timur ditandai bebas beacon &amp; dihindari untuk kursi roda), siap diperluas ke gedung &amp; kampus lain.
+            </p>
           </div>
           <div className="zona-active-card">
             <span className="zona-pill"><Radio size={14} /> Aktif Sekarang • Prototipe PKM-KC</span>
