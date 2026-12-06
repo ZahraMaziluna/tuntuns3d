@@ -1,69 +1,71 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Navigation, Bluetooth, ChevronDown, Radio, Footprints, Volume2, Ban, MapPin,
-  Radar, BluetoothConnected, X, MapPinned, Info,
+  BluetoothConnected, X, MapPinned, Info, Accessibility,
 } from 'lucide-react';
 import { useApp } from '../AppContext';
-import { DESTS, ROOMS, BEACON_LOC } from '../data';
+import { DESTS, ROOMS, BEACON_LOC, DOOR_SVG_X, CORRIDOR_Y, LIFT_SVG_X } from '../data';
 import Icon from '../components/Icon';
 
-const ROUTE: Record<string, string> = {
-  robotika: 'M64,190 L64,123 L146,123 L146,92',
-  '0405': 'M64,190 L64,123 L231,123 L231,92',
-  '0406': 'M64,190 L64,123 L303,123 L303,92',
-};
+const BEACON_X: Record<string, number> = { B1: 205, B2: 158, B3: 253, B4: 100, B5: 52 };
 
 function NavMap({ destKey, simStep }: { destKey: string; simStep: number }) {
   const d = DESTS[destKey];
   const step = d.steps[simStep - 1];
-  const doorX = d.doorX;
-  const beacons = [
-    { id: 'B1', x: 92, y: 178 },
-    { id: 'B2', x: 110, y: 123 },
-    { id: 'B3', x: 168, y: 123 },
-    { id: 'B4', x: doorX, y: 98 },
-    { id: 'B5', x: doorX, y: 80 },
-  ];
+  const beacons = Object.entries(BEACON_X).map(([id, x]) => ({ id, x }));
   return (
-    <svg className="navmap" viewBox="0 0 360 264" role="img" aria-label="Denah 2D Lantai 4">
-      <rect x="14" y="14" width="332" height="240" rx="14" fill="none" stroke="var(--border)" strokeWidth="1.5" opacity="0.7" />
-      {/* back row */}
-      <rect x="24" y="26" width="72" height="66" rx="8" className="nm-teal" />
-      <text x="60" y="55" textAnchor="middle" className="nm-teal-label">Toilet</text>
-      <text x="60" y="68" textAnchor="middle" className="nm-teal-label">Aksesibel</text>
-      <rect x="100" y="26" width="92" height="66" rx="8" className="nm-room-orange" />
-      <text x="146" y="50" textAnchor="middle" className="nm-room-label">Lab Robotika</text>
-      <text x="146" y="63" textAnchor="middle" className="nm-room-label">dan Inovasi</text>
-      <rect x="196" y="26" width="70" height="66" rx="8" className="nm-room-orange" />
-      <text x="231" y="50" textAnchor="middle" className="nm-room-label">Ruang</text>
-      <text x="231" y="63" textAnchor="middle" className="nm-room-label">04.05</text>
-      <rect x="270" y="26" width="66" height="66" rx="8" className="nm-room-orange" />
-      <text x="303" y="50" textAnchor="middle" className="nm-room-label">Ruang</text>
-      <text x="303" y="63" textAnchor="middle" className="nm-room-label">04.06</text>
-      {/* corridor */}
-      <rect x="24" y="100" width="312" height="46" rx="10" className="nm-corridor" />
-      <text x="30" y="141" className="nm-corridor-label">Koridor Datar Ramah Kursi Roda</text>
-      {/* front row */}
-      <rect x="24" y="156" width="80" height="82" rx="8" className="nm-lift" />
-      <text x="60" y="200" textAnchor="middle" className="nm-lift-label">Lift</text>
-      <text x="60" y="213" textAnchor="middle" className="nm-lift-label">Lt. 4</text>
-      <rect x="256" y="156" width="80" height="82" rx="8" className="nm-stairs" />
-      <g transform="translate(296,182)">
+    <svg className="navmap navmap-wide" viewBox="0 0 360 250" role="img" aria-label="Denah 2D Lantai 4 (6 pintu)">
+      <rect x="12" y="12" width="336" height="226" rx="14" fill="none" stroke="var(--border)" strokeWidth="1.5" opacity="0.6" />
+
+      {/* ruangan baris belakang (Barat -> Timur) */}
+      <rect x="22" y="24" width="70" height="76" rx="8" className="nm-room-orange" />
+      <text x="57" y="52" textAnchor="middle" className="nm-room-label">Lab</text>
+      <text x="57" y="65" textAnchor="middle" className="nm-room-label">Fisika 2</text>
+      <rect x="96" y="24" width="52" height="76" rx="8" className="nm-room-orange" />
+      <text x="122" y="52" textAnchor="middle" className="nm-room-label">Lab</text>
+      <text x="122" y="65" textAnchor="middle" className="nm-room-label">Fisika 1</text>
+      <rect x="152" y="24" width="108" height="76" rx="8" className="nm-room-orange" />
+      <text x="206" y="56" textAnchor="middle" className="nm-room-label">Lab Robotika &amp; Inovasi</text>
+      <text x="206" y="69" textAnchor="middle" className="nm-room-label">(2 Pintu)</text>
+
+      {/* koridor */}
+      <rect x="22" y="108" width="316" height="34" rx="9" className="nm-corridor" />
+      <text x="30" y="118" className="nm-corridor-label">Koridor Datar Ramah Kursi Roda</text>
+
+      {/* Lift (tengah) */}
+      <rect x="178" y="152" width="54" height="70" rx="8" className="nm-lift" />
+      <text x="205" y="184" textAnchor="middle" className="nm-lift-label">Lift</text>
+      <text x="205" y="197" textAnchor="middle" className="nm-lift-label">Lt. 4</text>
+
+      {/* Tangga (timur) */}
+      <rect x="272" y="152" width="66" height="70" rx="8" className="nm-stairs" />
+      <g transform="translate(305,178)">
         <circle r="10" fill="#475569" opacity="0.14" />
         <circle r="7" fill="none" stroke="#475569" strokeWidth="2" />
         <line x1="-4.5" y1="4.5" x2="4.5" y2="-4.5" stroke="#475569" strokeWidth="2" />
       </g>
-      <text x="296" y="210" textAnchor="middle" className="nm-stairs-label">Tangga</text>
-      <text x="296" y="222" textAnchor="middle" className="nm-stairs-label">(Dihindari)</text>
-      {/* route */}
-      <path className="nm-route" d={ROUTE[destKey]} fill="none" />
-      {/* beacons */}
-      {beacons.map((b) => (
-        <g key={b.id} className={`nm-beacon ${step.beacon === b.id ? 'hot' : ''}`}>
-          <circle cx={b.x} cy={b.y} r="7.5" />
-          <text x={b.x} y={b.y + 3} textAnchor="middle">{b.id}</text>
+      <text x="305" y="206" textAnchor="middle" className="nm-stairs-label">Tangga</text>
+      <text x="305" y="217" textAnchor="middle" className="nm-stairs-label">(Dihindari)</text>
+
+      {/* pintu (6) di sepanjang koridor */}
+      {Object.entries(DOOR_SVG_X).map(([id, x], i) => (
+        <g key={id}>
+          <rect x={x - 9} y={140} width="18" height="7" rx="2" className="nm-door" />
+          <text x={x} y={158} textAnchor="middle" className="nm-door-label">P{i + 1}</text>
         </g>
       ))}
+
+      {/* rute */}
+      <path className="nm-route" d={`M${LIFT_SVG_X},${CORRIDOR_Y} L${d.doorX},${CORRIDOR_Y} L${d.doorX},${CORRIDOR_Y - 22}`} fill="none" />
+
+      {/* beacon */}
+      {beacons.map((b) => (
+        <g key={b.id} className={`nm-beacon ${step.beacon === b.id ? 'hot' : ''}`}>
+          <circle cx={b.x} cy={CORRIDOR_Y} r="7" />
+          <text x={b.x} y={CORRIDOR_Y + 2.6} textAnchor="middle">{b.id}</text>
+        </g>
+      ))}
+
       {/* user */}
       <circle className="nm-user-pulse" cx={step.x} cy={step.y} r="9" />
       <circle className="nm-user" cx={step.x} cy={step.y} r="9" />
@@ -77,15 +79,14 @@ export default function NavigasiPage({ dest, setDest, onOpenRoom }: { dest: stri
   const [simStep, setSimStep] = useState(1);
   const [bt, setBt] = useState(false);
   const [arrival, setArrival] = useState(false);
-  const [rssi, setRssi] = useState<Record<string, number>>({ B1: -50, B2: -56, B3: -63, B4: -69, B5: -77 });
+  const [rssi, setRssi] = useState<Record<string, number>>({ B1: -50, B2: -58, B3: -60, B4: -66, B5: -72 });
   const arrivedRef = useRef(false);
 
   const d = DESTS[dest];
   const step = d.steps[simStep - 1];
 
-  // live RSSI simulation
   useEffect(() => {
-    const ranges: Record<string, [number, number]> = { B1: [-52, -48], B2: [-58, -53], B3: [-66, -60], B4: [-72, -66], B5: [-80, -74] };
+    const ranges: Record<string, [number, number]> = { B1: [-52, -48], B2: [-58, -53], B3: [-60, -55], B4: [-66, -60], B5: [-72, -66] };
     const id = setInterval(() => {
       setRssi((prev) => {
         const next = { ...prev };
@@ -101,10 +102,7 @@ export default function NavigasiPage({ dest, setDest, onOpenRoom }: { dest: stri
   }, [step.beacon]);
 
   const chooseDest = (k: string) => {
-    setDest(k);
-    setDestOpen(false);
-    setSimStep(1);
-    arrivedRef.current = false;
+    setDest(k); setDestOpen(false); setSimStep(1); arrivedRef.current = false;
     announce('Tujuan dipilih: ' + DESTS[k].name + '. ' + DESTS[k].steps[0].banner);
   };
 
@@ -129,14 +127,12 @@ export default function NavigasiPage({ dest, setDest, onOpenRoom }: { dest: stri
     }, 1000);
   };
 
-  const rssiVal = (b: string) => (b === step.beacon ? -48 : rssi[b]);
-
   return (
     <div className="wrap">
       <div className="page-head">
         <div>
           <h1 className="page-title">Navigasi Indoor BLE</h1>
-          <p className="page-sub">Rute ramah kursi roda • Lantai 4 • Sinyal ESP32 BLE Beacon</p>
+          <p className="page-sub">Rute ramah kursi roda • Lantai 4 • 6 pintu (Barat → Timur)</p>
         </div>
         <span className="pill pill-emerald"><Bluetooth size={15} /> Web Bluetooth</span>
       </div>
@@ -149,9 +145,7 @@ export default function NavigasiPage({ dest, setDest, onOpenRoom }: { dest: stri
               <div className="nb-kicker">{step.kicker}</div>
               <div className="nb-instruction">{step.banner}</div>
             </div>
-            <button className="nb-speak" onClick={() => { speak(step.banner); toast('Membacakan instruksi arah'); }} aria-label="Bacakan instruksi">
-              <Volume2 size={19} />
-            </button>
+            <button className="nb-speak" onClick={() => { speak(step.banner); toast('Membacakan instruksi arah'); }} aria-label="Bacakan instruksi"><Volume2 size={19} /></button>
           </div>
           <div className="map-card">
             <NavMap destKey={dest} simStep={simStep} />
@@ -179,7 +173,7 @@ export default function NavigasiPage({ dest, setDest, onOpenRoom }: { dest: stri
                   <div className="dropdown-menu open" role="listbox">
                     {Object.values(DESTS).map((dd) => (
                       <button key={dd.key} className={`dd-item ${dd.key === dest ? 'active' : ''}`} onClick={() => chooseDest(dd.key)}>
-                        <span><Icon name={dd.icon} size={18} /> {dd.name}</span>
+                        <span><Icon name={dd.icon} size={16} /> {dd.name}</span>
                         <span className="dd-badge">{dd.meta.replace('estimasi ', '')}</span>
                       </button>
                     ))}
@@ -190,16 +184,14 @@ export default function NavigasiPage({ dest, setDest, onOpenRoom }: { dest: stri
             <button className="btn btn-emerald btn-block" onClick={connect}>
               {bt ? <><BluetoothConnected size={18} /> Web Bluetooth Tersambung</> : <><Bluetooth size={18} /> Hubungkan Web Bluetooth (Simulasi)</>}
             </button>
-            <div className={`bt-status ${bt ? 'on' : ''}`}>
-              <span className="bt-dot" /> <span>{bt ? 'Tersambung • 5 beacon aktif' : 'Belum terhubung'}</span>
-            </div>
+            <div className={`bt-status ${bt ? 'on' : ''}`}><span className="bt-dot" /> <span>{bt ? 'Tersambung • 5 beacon aktif' : 'Belum terhubung'}</span></div>
           </div>
 
           <div className="panel-card">
             <div className="panel-title"><Radio size={16} /> Sinyal BLE Live (ESP32)</div>
             <div className="rssi-grid">
               {(['B1', 'B2', 'B3', 'B4', 'B5'] as const).map((b) => {
-                const v = rssiVal(b);
+                const v = b === step.beacon ? -48 : rssi[b];
                 const hot = b === step.beacon;
                 return (
                   <div key={b} className={`rssi-card ${hot ? 'hot' : ''}`}>
@@ -227,7 +219,7 @@ export default function NavigasiPage({ dest, setDest, onOpenRoom }: { dest: stri
                 </React.Fragment>
               ))}
             </div>
-            <p className="panel-text small">Ketuk “Pintu Tujuan” (B4 = -48 dBm) untuk memicu deteksi kedatangan otomatis.</p>
+            <p className="panel-text small">Ketuk “Pintu Tujuan” (beacon {d.beacon} = -48 dBm) untuk memicu deteksi kedatangan otomatis.</p>
           </div>
         </div>
       </div>
@@ -237,8 +229,8 @@ export default function NavigasiPage({ dest, setDest, onOpenRoom }: { dest: stri
           <div className="arrival-card">
             <button className="modal-x" onClick={() => setArrival(false)} aria-label="Tutup"><X size={17} /></button>
             <div className="arrival-ic"><MapPinned size={33} /></div>
-            <div className="arrival-title">Anda Tiba di Tujuan!</div>
-            <p className="arrival-sub">{ROOMS[d.room].name} • B4 -48 dBm</p>
+            <div className="arrival-title">Anda Tiba!</div>
+            <p className="arrival-sub">{ROOMS[d.room].name} • {d.beacon} -48 dBm</p>
             <div className="arrival-room">
               <span className="tile tile-orange"><Info size={20} /></span>
               <div><div className="card-title">{ROOMS[d.room].name}</div><div className="card-sub">Lantai 4 • Gedung Lab FTI UII</div></div>

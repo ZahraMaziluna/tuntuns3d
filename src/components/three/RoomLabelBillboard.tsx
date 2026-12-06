@@ -6,24 +6,20 @@ interface Props {
   label: string;
   color: string;
   onClick?: () => void;
-  size?: number;
+  small?: boolean;
+  active?: boolean;
 }
 
 /**
- * RoomLabelBillboard — label nama ruangan memakai <Html> dari @react-three/drei.
+ * RoomLabelBillboard — label nama ruangan/pintu memakai <Html> dari @react-three/drei.
  * Html selalu menghadap kamera (billboard) sehingga teks tetap tegak, tajam,
  * dan tidak terpotong saat kamera diputar / di-zoom.
  */
-export default function RoomLabelBillboard({ position, label, color, onClick, size = 15 }: Props) {
+export default function RoomLabelBillboard({ position, label, color, onClick, small = false, active = false }: Props) {
   return (
-    <Html
-      position={position}
-      center
-      zIndexRange={[30, 0]}
-      style={{ pointerEvents: 'none' }}
-    >
+    <Html position={position} center zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
       <button
-        className="r3f-label"
+        className={`r3f-label ${small ? 'r3f-label-sm' : ''} ${active ? 'r3f-label-active' : ''}`}
         onClick={onClick}
         style={{ pointerEvents: 'auto', borderColor: color }}
         type="button"

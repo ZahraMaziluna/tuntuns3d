@@ -1,11 +1,18 @@
-import React from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import {
   Boxes, Navigation, Volume2, MapPin, Clock, Accessibility, ArrowRight, Play,
-  Building2, Sparkles, Compass, ShieldCheck, GraduationCap, ChevronRight, MapPinned,
+  Building2, Sparkles, Compass, ShieldCheck, GraduationCap, ChevronRight, Radio,
+  Cpu, BatteryCharging, PlugZap, Box, Landmark, Construction,
 } from 'lucide-react';
 import { useApp } from '../AppContext';
-import { CAMPUS_LIST, MAPS_URL } from '../data';
-import buildingImg from '../assets/building-3d.png';
+import { MAPS_URL, ADDRESS, BLE_PARTS } from '../data';
+import Masjid3D from '../components/three/Masjid3D';
+import BeaconExploded3D from '../components/three/BeaconExploded3D';
+import { hasWebGL } from '../components/three/WebGLFallback';
+
+const PART_ICON: Record<string, React.ComponentType<{ size?: number }>> = {
+  cpu: Cpu, 'battery-charging': BatteryCharging, 'plug-zap': PlugZap, box: Box,
+};
 
 interface Props {
   onMasuk: () => void;
@@ -13,36 +20,49 @@ interface Props {
 }
 
 export default function LandingPage({ onMasuk, onGuest }: Props) {
-  const { speak, announce, tts } = useApp();
+  const { speak, tts } = useApp();
+  const heroRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0);
+  const [webgl] = useState(() => hasWebGL());
+
+  useEffect(() => {
+    const onScroll = () => {
+      const el = heroRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const total = rect.height + window.innerHeight;
+      const p = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / total));
+      setProgress(p);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const readIntro = () => {
-    speak(
-      'Selamat datang di Tuntun. Kenali kampus dari rumah, bernavigasi aman di dalam gedung. Tuntun menghadirkan tur kampus tiga dimensi, navigasi indoor berbasis B L E Beacon, dan panduan suara Bahasa Indonesia, langsung dari browser tanpa perlu memasang aplikasi.'
-    );
+    speak('Selamat datang di Tuntun. Kenali kampus dari rumah, bernavigasi aman di dalam gedung. Tuntun menghadirkan tur kampus tiga dimensi, navigasi indoor berbasis B L E Beacon, dan panduan suara Bahasa Indonesia, langsung dari browser tanpa perlu memasang aplikasi.');
   };
+
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <div className="landing">
-      {/* HERO */}
-      <section className="landing-hero">
+      {/* ====== HERO ====== */}
+      <section className="landing-hero" ref={heroRef}>
         <div className="wrap hero2">
           <div className="hero2-left">
-            <span className="landing-badge">
-              <Sparkles size={15} /> Tur Kampus 3D &amp; Navigasi Inklusif
-            </span>
-            <h1 className="landing-title">
-              Kenali Kampus dari Rumah, Bernavigasi Aman di Dalam Gedung.
-            </h1>
+            <span className="landing-badge"><Sparkles size={15} /> Tur Kampus 3D &amp; Navigasi Inklusif</span>
+            <h1 className="landing-title">Kenali Kampus dari Rumah, Bernavigasi Aman di Dalam Gedung.</h1>
             <p className="landing-sub">
               Tuntun menghadirkan <b>tur kampus 3D (WebGL)</b>, <b>navigasi indoor berbasis BLE Beacon</b>,
-              dan <b>panduan suara TTS Bahasa Indonesia</b> — langsung di browser, tanpa perlu memasang aplikasi.
+              dan <b>panduan suara TTS Bahasa Indonesia</b> — langsung di browser, tanpa memasang aplikasi.
             </p>
             <div className="landing-cta">
-              <button className="btn btn-primary btn-lg" onClick={onMasuk}>
-                <span>Masuk &amp; Mulai Tur</span><ArrowRight size={18} />
+              <button className="btn btn-primary btn-lg" onClick={() => go('zona')}>
+                <span>Jelajahi Lab FTI Lt. 4</span><ArrowRight size={18} />
               </button>
-              <button className="btn btn-outline btn-lg" onClick={onGuest}>
-                <Play size={17} /><span>Coba Mode Tamu</span>
+              <button className="btn btn-outline btn-lg" onClick={onMasuk}>
+                <Play size={17} /><span>Masuk / Mode Tamu</span>
               </button>
             </div>
             <button className="landing-read" onClick={readIntro}>
@@ -51,112 +71,112 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
           </div>
 
           <div className="hero2-right">
-            <div className="landing-visual">
-              <img src={buildingImg} alt="Model 3D Gedung FTI UII" />
-              <span className="landing-visual-badge">
-                <MapPin size={14} /> Lokasi Uji Coba Aktif: FTI UII
-              </span>
+            <div className="landing-visual landing-visual-masjid">
+              {webgl ? (
+                <Suspense fallback={<div className="visual-loading">Memuat model 3D…</div>}>
+                  <Masjid3D scrollProgress={progress} />
+                </Suspense>
+              ) : (
+                <img src="/images/gerbang-uii.jpg" alt="Gerbang Kampus UII" />
+              )}
+              <span className="landing-visual-badge"><Landmark size={14} /> Masjid Ulil Albab UII</span>
               <div className="landing-visual-caption">
-                <div className="lvc-title">Gedung Laboratorium FTI UII</div>
-                <div className="lvc-sub">Gedung Selatan • Zona Lab Robotika Lt. 4</div>
+                <div className="lvc-title">Masjid Ulil Albab UII</div>
+                <div className="lvc-sub">Ikon kampus — putar mengikuti scroll</div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* FITUR */}
-      <section className="landing-section" id="fitur">
+      {/* ====== FITUR / BEDAH TEKNOLOGI BLE ====== */}
+      <section className="landing-section alt" id="fitur">
         <div className="wrap">
           <div className="landing-section-head">
-            <span className="eyebrow">Keunggulan</span>
-            <h2 className="landing-h2">Satu platform untuk menjelajah &amp; bernavigasi</h2>
-            <p className="landing-lead">Dirancang inklusif untuk semua — calon mahasiswa, orang tua, hingga pengguna kursi roda.</p>
+            <span className="eyebrow">Bedah Teknologi</span>
+            <h2 className="landing-h2">Di balik navigasi: BLE Beacon ESP32</h2>
+            <p className="landing-lead">5 unit ESP32 BLE Beacon dipasang di titik strategis untuk mendeteksi posisi & memicu info ruang otomatis.</p>
           </div>
-          <div className="feature-grid">
+          <div className="ble-tech-grid">
+            <div className="ble-canvas-card">
+              {webgl ? <BeaconExploded3D /> : <div className="ble-canvas-fallback"><Cpu size={48} /><span>ESP32 BLE Beacon</span></div>}
+            </div>
+            <div className="ble-parts">
+              {BLE_PARTS.map((p) => {
+                const PI = PART_ICON[p.icon] || Cpu;
+                return (
+                  <div key={p.title} className="ble-part-card">
+                    <span className="ble-part-ic"><PI size={20} /></span>
+                    <div>
+                      <div className="ble-part-title">{p.title}</div>
+                      <div className="ble-part-desc">{p.desc}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div className="feature-grid feature-grid-3">
             <div className="feature-card">
-              <span className="feature-ic" style={{ background: 'var(--navy-soft)', color: 'var(--navy)' }}><Boxes size={26} /></span>
+              <span className="feature-ic" style={{ background: 'var(--navy-soft)', color: 'var(--navy)' }}><Boxes size={24} /></span>
               <h3 className="feature-title">Tur Kampus 3D</h3>
-              <p className="feature-text">Jelajahi gedung secara imersif lewat WebGL Three.js — dari tampak luar hingga interior Lantai 4, bisa diputar 360° dan di-zoom.</p>
+              <p className="feature-text">Jelajahi interior Lantai 4 secara imersif lewat WebGL Three.js — 6 pintu bisa diklik.</p>
             </div>
             <div className="feature-card">
-              <span className="feature-ic" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}><Navigation size={26} /></span>
+              <span className="feature-ic" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}><Navigation size={24} /></span>
               <h3 className="feature-title">Navigasi BLE Beacon</h3>
-              <p className="feature-text">Rute indoor ramah kursi roda dari sinyal 5 unit ESP32 BLE Beacon. Deteksi tiba di depan pintu terjadi otomatis — tanpa NFC/QR.</p>
+              <p className="feature-text">Rute indoor ramah kursi roda. Deteksi tiba otomatis tanpa NFC/QR.</p>
             </div>
             <div className="feature-card">
-              <span className="feature-ic" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Volume2 size={26} /></span>
+              <span className="feature-ic" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Volume2 size={24} /></span>
               <h3 className="feature-title">Panduan Suara TTS</h3>
-              <p className="feature-text">Instruksi arah dibacakan otomatis dalam Bahasa Indonesia (Web Speech API) — ramah pengguna low-vision.</p>
+              <p className="feature-text">Instruksi arah dibacakan otomatis dalam Bahasa Indonesia.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* CARA KERJA */}
-      <section className="landing-section alt" id="cara-kerja">
+      {/* ====== ZONA INTERAKTIF ====== */}
+      <section className="landing-section" id="zona">
         <div className="wrap">
           <div className="landing-section-head">
-            <span className="eyebrow">Cara Kerja</span>
-            <h2 className="landing-h2">3 Langkah Mudah</h2>
+            <span className="eyebrow">Zona Interaktif</span>
+            <h2 className="landing-h2">Zona yang siap dijelajahi</h2>
+            <p className="landing-lead">UII FTI Lantai 4 aktif sekarang. Zona lain segera hadir.</p>
           </div>
-          <div className="how-grid">
-            <div className="how-step">
-              <span className="how-num">1</span>
-              <div className="how-ic"><GraduationCap size={24} /></div>
-              <h3 className="how-title">Pilih Kampus</h3>
-              <p className="how-text">Tentukan kampus &amp; gedung dari daftar. UII FTI tersedia kini, kampus lain segera hadir.</p>
+          <div className="zona-active-card">
+            <span className="zona-pill"><Radio size={14} /> Aktif Sekarang</span>
+            <div className="zona-active-body">
+              <span className="zona-ic"><Building2 size={28} /></span>
+              <div>
+                <div className="zona-title">Gedung Laboratorium FTI UII — Lantai 4</div>
+                <div className="zona-sub">Lab Robotika &amp; Inovasi • Lab Fisika 1 • Lab Fisika 2</div>
+                <div className="zona-loc"><MapPin size={14} /> {ADDRESS}</div>
+              </div>
             </div>
-            <ChevronRight size={26} className="how-arrow" />
-            <div className="how-step">
-              <span className="how-num">2</span>
-              <div className="how-ic"><Boxes size={24} /></div>
-              <h3 className="how-title">Jelajah 3D / Navigasi</h3>
-              <p className="how-text">Lihat denah 3D interaktif atau ikuti rute BLE Beacon yang ramah kursi roda.</p>
-            </div>
-            <ChevronRight size={26} className="how-arrow" />
-            <div className="how-step">
-              <span className="how-num">3</span>
-              <div className="how-ic"><MapPinned size={24} /></div>
-              <h3 className="how-title">Info Ruang Otomatis</h3>
-              <p className="how-text">Saat tiba di pintu ruangan, detail &amp; fasilitas ruang muncul otomatis.</p>
+            <div className="zona-actions">
+              <button className="btn btn-primary" onClick={onGuest}><Boxes size={17} /> Jelajahi Sekarang</button>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* KAMPUS */}
-      <section className="landing-section" id="kampus">
-        <div className="wrap">
-          <div className="landing-section-head">
-            <span className="eyebrow">Jangkauan</span>
-            <h2 className="landing-h2">Universal untuk semua kampus Indonesia</h2>
-            <p className="landing-lead">Lokasi uji coba aktif saat ini: Universitas Islam Indonesia — Gedung Laboratorium FTI (Gedung Selatan) Lantai 4.</p>
-          </div>
-          <div className="campus-grid">
-            {CAMPUS_LIST.map((c) => (
-              <div key={c.id} className={`campus-card ${c.active ? 'active' : ''}`}>
-                <span className="campus-ic"><Building2 size={22} /></span>
-                <div className="campus-info">
-                  <div className="campus-name">{c.name}</div>
-                  <div className="campus-sub">{c.active ? 'Aktif • Siap dijelajahi' : 'Segera Hadir'}</div>
+          <div className="zona-grid">
+            {[
+              { name: 'Masjid Ulil Albab', Icon: Landmark },
+              { name: 'Gedung KH. Mas Mansur', Icon: Building2 },
+              { name: 'Kampus Lain', Icon: GraduationCap },
+            ].map((z) => (
+              <div key={z.name} className="zona-soon">
+                <span className="zona-soon-ic"><z.Icon size={22} /></span>
+                <div>
+                  <div className="zona-soon-name">{z.name}</div>
+                  <div className="zona-soon-tag"><Construction size={12} /> Segera Hadir</div>
                 </div>
-                <span className={`campus-pill ${c.active ? 'on' : 'soon'}`}>{c.active ? 'Aktif' : 'Segera'}</span>
               </div>
             ))}
           </div>
-          <div className="campus-loc">
-            <div className="campus-loc-row"><MapPin size={16} /> Jl. Kaliurang KM 14,5, Sleman, Yogyakarta</div>
-            <div className="campus-loc-row"><Clock size={16} /> Senin-Jumat 08.00-16.00 WIB</div>
-            <div className="campus-loc-row"><Accessibility size={16} /> Akses Kursi Roda Tersedia</div>
-            <a className="btn btn-ghost btn-sm" href={MAPS_URL} target="_blank" rel="noopener">
-              <MapPin size={15} /> Buka Google Maps
-            </a>
-          </div>
         </div>
       </section>
 
-      {/* CTA band */}
+      {/* ====== CTA BAND ====== */}
       <section className="landing-ctaband">
         <div className="wrap landing-ctaband-inner">
           <div>
@@ -169,23 +189,6 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
           </div>
         </div>
       </section>
-
-      {/* FOOTER */}
-      <footer className="landing-footer">
-        <div className="wrap footer-inner">
-          <div className="footer-brand">
-            <span className="brand-logo"><Compass size={22} /></span>
-            <div>
-              <div className="footer-name">Tuntun</div>
-              <div className="footer-tag">Tur Kampus 3D &amp; Navigasi Inklusif</div>
-            </div>
-          </div>
-          <div className="footer-note">
-            <ShieldCheck size={15} /> WebGL 3D • BLE Beacon • Web Speech TTS — tanpa instal aplikasi
-          </div>
-          <div className="footer-copy">© {new Date().getFullYear()} Tuntun • PKM-KC • UII FTI</div>
-        </div>
-      </footer>
     </div>
   );
 }

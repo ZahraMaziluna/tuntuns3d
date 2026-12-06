@@ -114,7 +114,7 @@ export default function LoginPage({ onBack }: Props) {
         <div className="login-divider"><span>atau</span></div>
 
         <button className="btn btn-outline btn-block login-guest" type="button" onClick={guest}>
-          <LogIn size={17} /> Lanjut Tanpa Login (Mode Tamu)
+          <LogIn size={17} /> Lanjut Mode Tamu
         </button>
 
         <div className="login-secure">

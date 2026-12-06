@@ -1,69 +1,74 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect } from 'react';
 import * as THREE from 'three';
 import RoomLabelBillboard from './RoomLabelBillboard';
-import { useNormalizedGlb } from './useGlb';
-import intUrl from '../../assets/models/interior_lt4_lab_robotika.glb?url';
+import { useInteriorGlb } from './useGlb';
+import { DOORS } from '../../data';
 
 export interface InteriorProps {
-  onSelectRoom: (roomId: string) => void;
-  activeRoom?: string | null;
+  activeDoor?: string | null;
+  onSelectDoor: (doorId: string) => void;
+  onAnchorsReady?: (map: Record<string, [number, number, number]>) => void;
 }
 
+const URL = '/models/interior_lt4_fti_uii_akurat.glb';
+
 /**
- * InteriorFloor43D — interior Lantai 4 Gedung Lab FTI UII dari file .glb Blender.
- * File: src/assets/models/interior_lt4_lab_robotika.glb
- * - dinding semi-transparan, koridor hijau ramah kursi roda, 5 BLE Beacon menyala
- * - blok ruangan bisa di-hover & diklik (Lab Robotika, Ruang 04.05, Ruang 04.06)
- * - label nama ruangan memakai billboard <Html> agar tetap tegak & tajam
+ * InteriorFloor43D — denah asli Lantai 4 Gedung Lab FTI UII (6 pintu Barat→Timur).
+ * Model: /models/interior_lt4_fti_uii_akurat.glb via useGLTF.
+ * 6 pintu dapat diklik; 5 BLE Beacon menyala; label billboard <Html>.
  */
-export default function InteriorFloor43D({ onSelectRoom, activeRoom }: InteriorProps) {
-  const { obj, scale, offset, anchors } = useNormalizedGlb(intUrl, 80, true);
-  const [hover, setHover] = useState<string | null>(null);
+export default function InteriorFloor43D({ activeDoor, onSelectDoor, onAnchorsReady }: InteriorProps) {
+  const { obj, scale, offset, doorAnchors, roomAnchors } = useInteriorGlb(URL, 96);
 
-  const labelAnchors = useMemo(() => anchors, [anchors]);
+  // laporkan posisi pintu (dunia) untuk fokus kamera
+  useEffect(() => {
+    if (!onAnchorsReady) return;
+    const map: Record<string, [number, number, number]> = {};
+    doorAnchors.forEach((a) => { if (a.doorId) map[a.doorId] = a.pos; });
+    onAnchorsReady(map);
+  }, [doorAnchors, onAnchorsReady]);
 
-  const handleOver = (e: { stopPropagation: () => void; object: THREE.Object3D }) => {
-    e.stopPropagation();
-    const key = e.object.userData.roomKey as string | undefined;
-    if (key) {
-      setHover(key);
-      document.body.style.cursor = 'pointer';
-    }
-  };
-  const handleOut = () => {
-    setHover(null);
-    document.body.style.cursor = 'auto';
-  };
-  const handleClick = (e: { stopPropagation: () => void; object: THREE.Object3D }) => {
-    const key = e.object.userData.roomKey as string | undefined;
-    if (key) {
+  const handleDoorClick = (e: { stopPropagation: () => void; object: THREE.Object3D }) => {
+    const doorId = e.object.userData.doorId as string | undefined;
+    if (doorId) {
       e.stopPropagation();
-      onSelectRoom(key);
+      onSelectDoor(doorId);
     }
   };
 
   return (
     <group>
-      <primitive
-        object={obj}
-        scale={scale}
-        position={[offset.x, offset.y, offset.z]}
-        onPointerOver={handleOver}
-        onPointerOut={handleOut}
-        onClick={handleClick}
-      />
-      {labelAnchors.map((a) => (
+      <primitive object={obj} scale={scale} position={[offset.x, offset.y, offset.z]} onClick={handleDoorClick} />
+
+      {/* label ruangan */}
+      {roomAnchors.map((a) => (
         <RoomLabelBillboard
           key={a.key}
           position={a.pos}
           label={a.label}
           color={a.color}
-          onClick={a.selectable ? () => onSelectRoom(a.key) : undefined}
+          onClick={a.doorId ? () => onSelectDoor(a.doorId as string) : undefined}
         />
       ))}
+
+      {/* label pintu (kecil, bisa diklik) */}
+      {doorAnchors.map((a) => {
+        const isActive = activeDoor && a.doorId === activeDoor;
+        return (
+          <RoomLabelBillboard
+            key={a.key}
+            position={a.pos}
+            label={a.label}
+            color={a.color}
+            small
+            active={!!isActive}
+            onClick={a.doorId ? () => onSelectDoor(a.doorId as string) : undefined}
+          />
+        );
+      })}
     </group>
   );
 }
 
-import { useGLTF as _useGLTF } from '@react-three/drei';
-_useGLTF.preload(intUrl);
+// daftar pintu dipakai untuk validasi id
+export const DOOR_IDS = DOORS.map((d) => d.id);

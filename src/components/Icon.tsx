@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Bot, Presentation, Bath, Ban, ArrowUpDown, Camera, Armchair, PersonStanding,
   MapPin, Info, Check, Volume2, VolumeX, Navigation, DoorOpen, Building2, Compass,
+  FlaskConical, Cpu, BatteryCharging, PlugZap, Box, ArrowUpRight,
 } from 'lucide-react';
 
 const MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
@@ -22,6 +23,12 @@ const MAP: Record<string, React.ComponentType<{ size?: number; className?: strin
   'door-open': DoorOpen,
   'building-2': Building2,
   compass: Compass,
+  'flask-conical': FlaskConical,
+  cpu: Cpu,
+  'battery-charging': BatteryCharging,
+  'plug-zap': PlugZap,
+  box: Box,
+  'arrow-up-right': ArrowUpRight,
 };
 
 /** Ikon dinamis (dari nama string di data) — hanya ikon Lucide, tanpa emoji. */

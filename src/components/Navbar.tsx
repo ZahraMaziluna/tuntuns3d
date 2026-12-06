@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Compass, Home, Boxes, Navigation, Info, Accessibility, Volume2, VolumeX,
-  LogOut, LogIn, Bluetooth, Menu, X,
+  LogOut, LogIn, Bluetooth, Menu, X, MapPin,
 } from 'lucide-react';
 import { useApp, Page } from '../AppContext';
 
@@ -138,7 +138,7 @@ export function LandingNavbar({ onMasuk, onMulai }: { onMasuk: () => void; onMul
           <nav className="nav-menu landing-menu" aria-label="Menu landing">
             <button className="nav-link" onClick={() => go('fitur')}>Fitur</button>
             <button className="nav-link" onClick={() => go('cara-kerja')}>Cara Kerja</button>
-            <button className="nav-link" onClick={() => go('kampus')}>Kampus</button>
+            <button className="nav-link" onClick={() => go('zona')}>Zona Aktif</button>
           </nav>
           <div className="nav-actions">
             <button className="icon-btn tts-btn" onClick={toggleTts} aria-pressed={tts} title="Panduan Suara TTS" aria-label="Panduan Suara TTS">
@@ -168,7 +168,7 @@ export function LandingNavbar({ onMasuk, onMulai }: { onMasuk: () => void; onMul
             <nav className="drawer-nav">
               <button className="drawer-link" onClick={() => go('fitur')}><Boxes size={19} /><span>Fitur</span></button>
               <button className="drawer-link" onClick={() => go('cara-kerja')}><Navigation size={19} /><span>Cara Kerja</span></button>
-              <button className="drawer-link" onClick={() => go('kampus')}><Home size={19} /><span>Kampus</span></button>
+              <button className="drawer-link" onClick={() => go('zona')}><MapPin size={19} /><span>Zona Aktif</span></button>
             </nav>
             <div className="drawer-foot">
               <button className="drawer-tts" onClick={toggleTts}>

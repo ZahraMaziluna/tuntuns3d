@@ -40,8 +40,10 @@ Live: https://zahramaziluna.github.io/tuntuns3d/
 > Catatan: pada **Settings → Pages → Source** pilih **GitHub Actions** agar workflow ini yang dipakai.
 
 ## Mengganti model 3D (.glb)
-Cukup timpa file di `src/assets/models/`:
-- `gedung_fti_uii_eksterior.glb` — eksterior gedung (bentuk U).
-- `interior_lt4_lab_robotika.glb` — interior Lantai 4.
+Cukup timpa file di `public/models/`:
+- `interior_lt4_fti_uii_akurat.glb` — denah asli Lantai 4 (6 pintu Barat→Timur).
+- `masjid_ulil_albab_uii.glb` — model Masjid Ulil Albab UII (hero Landing).
+
+Model dimuat via `useGLTF` dari `@react-three/drei`; anchor 6 pintu & 5 beacon diekstrak otomatis dari nama objek (`Pintu_1..6`, `BLE_B1..B5`).
 
 Nama objek ruangan (Toilet, Lab Robotika, Ruang 04.05/04.06, Lift, Tangga, Koridor) dan beacon (BLE_Beacon_B1..B5) dibaca otomatis untuk menempatkan label & interaksi — tidak perlu ubah kode.
