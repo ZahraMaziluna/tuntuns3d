@@ -27,7 +27,7 @@ interface Props {
 export default function LandingPage({ onMasuk, onGuest }: Props) {
   const { speak, tts } = useApp();
   const heroRef = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
+  const progressRef = useRef(0);
   const [webgl] = useState(() => hasWebGL());
   const [activePart, setActivePart] = useState<BlePartId>('esp32');
 
@@ -37,8 +37,7 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const total = rect.height + window.innerHeight;
-      const p = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / total));
-      setProgress(p);
+      progressRef.current = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / total));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -85,16 +84,16 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
           <div className="hero2-right">
             <div className="landing-visual landing-visual-masjid">
               {webgl ? (
-                <Suspense fallback={<img src={gerbangImg} alt="Gerbang Kampus UII" />}>
-                  <Masjid3D scrollProgress={progress} />
+                <Suspense fallback={<img src={gerbangImg} alt="Gerbang UII & Masjid Ulil Albab" />}>
+                  <Masjid3D scrollProgressRef={progressRef} />
                 </Suspense>
               ) : (
-                <img src={gerbangImg} alt="Gerbang Kampus UII" />
+                <img src={gerbangImg} alt="Gerbang UII & Masjid Ulil Albab" />
               )}
-              <span className="landing-visual-badge"><Landmark size={14} /> Masjid Ulil Albab UII</span>
+              <span className="landing-visual-badge"><Landmark size={14} /> Ikon Kampus UII</span>
               <div className="landing-visual-caption">
-                <div className="lvc-title">Masjid Ulil Albab UII (Model 3D Interaktif)</div>
-                <div className="lvc-sub">Drag mouse untuk putar 360° • Berotasi halus mengikuti scroll</div>
+                <div className="lvc-title">Gerbang UII &amp; Masjid Ulil Albab</div>
+                <div className="lvc-sub">Drag mouse 360° untuk menjelajahi gerbang jalan &amp; masjid kampus</div>
               </div>
             </div>
           </div>

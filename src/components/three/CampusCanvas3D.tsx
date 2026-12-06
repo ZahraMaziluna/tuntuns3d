@@ -189,7 +189,7 @@ export default function CampusCanvas3D({ activeDoor, onSelectDoor, onAnchorsRead
       )}
       <Canvas
         shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         camera={{ position: DEFAULT_CAM.pos, fov: 44, near: 0.1, far: 3000 }}
         gl={{ antialias: true, alpha: true }}
         onCreated={({ gl }) => {
@@ -208,8 +208,8 @@ export default function CampusCanvas3D({ activeDoor, onSelectDoor, onAnchorsRead
           position={[40, 90, 50]}
           intensity={1.2}
           castShadow
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
           shadow-camera-left={-80}
           shadow-camera-right={80}
           shadow-camera-top={80}
@@ -226,7 +226,7 @@ export default function CampusCanvas3D({ activeDoor, onSelectDoor, onAnchorsRead
             onAnchorsReady={onAnchorsReady}
             onReady={() => setModelReady(true)}
           />
-          <ContactShadows position={[0, 0.05, 0]} opacity={0.28} scale={220} blur={2.4} far={60} resolution={1024} color="#1e293b" />
+          <ContactShadows frames={1} position={[0, 0.05, 0]} opacity={0.28} scale={220} blur={2.4} far={60} resolution={512} color="#1e293b" />
         </Suspense>
         <CameraController apiRef={apiRef} controlsRef={controlsRef} />
         <OrbitControls

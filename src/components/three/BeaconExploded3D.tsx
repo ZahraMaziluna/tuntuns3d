@@ -13,7 +13,7 @@ function Exploded({ activePart, onSelectPart }: Props) {
   const g = useRef<THREE.Group>(null);
   useFrame((state) => {
     if (!g.current) return;
-    g.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.32) * 0.35 + 0.35;
+    g.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.3) * 0.32 + 0.35;
   });
 
   const isEsp = activePart === 'esp32';
@@ -24,7 +24,7 @@ function Exploded({ activePart, onSelectPart }: Props) {
   return (
     <group ref={g}>
       {/* Pelat dudukan dinding */}
-      <mesh position={[-2.9, 1.4, 0]} receiveShadow>
+      <mesh position={[-2.9, 1.4, 0]}>
         <boxGeometry args={[0.18, 3.8, 3.8]} />
         <meshStandardMaterial color="#e2e8f0" roughness={0.8} />
       </mesh>
@@ -39,7 +39,7 @@ function Exploded({ activePart, onSelectPart }: Props) {
         }}
         onPointerOver={() => onSelectPart('esp32')}
       >
-        <mesh castShadow receiveShadow>
+        <mesh>
           <boxGeometry args={[3.1, 0.42, 2.0]} />
           <meshStandardMaterial
             color="#1E3A8A"
@@ -49,8 +49,7 @@ function Exploded({ activePart, onSelectPart }: Props) {
             emissiveIntensity={isEsp ? 0.45 : 0}
           />
         </mesh>
-        {/* Modul RF Shield ESP32 */}
-        <mesh position={[-0.85, 0.28, 0]} castShadow>
+        <mesh position={[-0.85, 0.28, 0]}>
           <boxGeometry args={[1.05, 0.18, 1.35]} />
           <meshStandardMaterial color="#cbd5e1" metalness={0.7} roughness={0.25} />
         </mesh>
@@ -77,8 +76,8 @@ function Exploded({ activePart, onSelectPart }: Props) {
         }}
         onPointerOver={() => onSelectPart('baterai')}
       >
-        <mesh castShadow receiveShadow>
-          <cylinderGeometry args={[0.52, 0.52, 2.9, 28]} />
+        <mesh>
+          <cylinderGeometry args={[0.52, 0.52, 2.9, 20]} />
           <meshStandardMaterial
             color="#059669"
             roughness={0.35}
@@ -109,7 +108,7 @@ function Exploded({ activePart, onSelectPart }: Props) {
         }}
         onPointerOver={() => onSelectPart('tp4056')}
       >
-        <mesh castShadow receiveShadow>
+        <mesh>
           <boxGeometry args={[1.65, 0.34, 1.25]} />
           <meshStandardMaterial
             color="#D97706"
@@ -164,13 +163,13 @@ function Exploded({ activePart, onSelectPart }: Props) {
   );
 }
 
-/** Seksi "Bedah Teknologi BLE": visual exploded interaktif ESP32 BLE Beacon. */
+/** Seksi "Bedah Teknologi BLE": visual exploded interaktif ESP32 BLE Beacon (ringan tanpa shadow pass). */
 export default function BeaconExploded3D({ activePart, onSelectPart }: Props) {
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: [6.5, 5.5, 8.8], fov: 42 }} gl={{ antialias: true, alpha: true }}>
+    <Canvas dpr={[1, 1.5]} camera={{ position: [6.5, 5.5, 8.8], fov: 42 }} gl={{ antialias: true, alpha: true }}>
       <color attach="background" args={['#f4f8fd']} />
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[10, 16, 10]} intensity={1.15} castShadow />
+      <ambientLight intensity={0.95} />
+      <directionalLight position={[10, 16, 10]} intensity={1.1} />
       <directionalLight position={[-8, 6, -6]} intensity={0.4} color="#dfe8f7" />
       <Suspense fallback={null}>
         <Exploded activePart={activePart} onSelectPart={onSelectPart} />
