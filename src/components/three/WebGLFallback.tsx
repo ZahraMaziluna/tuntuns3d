@@ -1,6 +1,6 @@
 import React from 'react';
-import { Building2, ChevronRight, Layers } from 'lucide-react';
-import { DOORS, ROOMS } from '../../data';
+import { Building2, Layers } from 'lucide-react';
+import { ROOMS } from '../../data';
 import buildingImg from '../../assets/building-3d.png';
 
 interface Props {
@@ -10,34 +10,32 @@ interface Props {
 
 /**
  * WebGLFallback — tampil otomatis jika perangkat/browser tidak mendukung WebGL.
- * Menampilkan gambar 3D gedung + tombol interaktif pilihan pintu (6 pintu).
- * TIDAK pernah menampilkan kotak error kosong.
+ * Menampilkan pratinjau visual gedung + pilihan ringkas tanpa menduplikasi daftar 6 pintu panel kanan.
  */
 export default function WebGLFallback({ onSelectDoor, compact = false }: Props) {
   return (
     <div className={`webgl-fallback ${compact ? 'compact' : ''}`}>
       <div className="wgl-visual">
         <img src={buildingImg} alt="Gedung FTI UII — Lantai 4" />
-        <span className="wgl-badge"><Layers size={14} /> Tampilan 2D · Lantai 4</span>
+        <span className="wgl-badge"><Layers size={14} /> Mode Visual Fallback · Lantai 4</span>
       </div>
       <div className="wgl-body">
         <div className="wgl-head">
           <Building2 size={18} />
           <div>
             <div className="wgl-title">Gedung Lab FTI UII — Lantai 4</div>
-            <div className="wgl-sub">Pilih pintu untuk melihat detail</div>
+            <div className="wgl-sub">Perangkat tanpa WebGL dapat menggunakan Tampilan 2D atau Daftar 6 Pintu di panel kanan.</div>
           </div>
         </div>
-        <div className="wgl-rooms">
-          {DOORS.map((d) => (
-            <button key={d.id} className="wgl-room" onClick={() => onSelectDoor(d.id)} type="button">
-              <span className="wgl-room-dot" style={{ background: d.color }} />
-              <span className="wgl-room-name">{d.n}. {d.label} <em style={{ opacity: 0.6, fontStyle: 'normal' }}>· {d.note}</em></span>
-              <ChevronRight size={16} />
-            </button>
-          ))}
+        <div className="wgl-actions">
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => onSelectDoor('lift')}>
+            Fokus ke Lift Lt. 4
+          </button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => onSelectDoor('robotika1')}>
+            Fokus Lab Robotika
+          </button>
         </div>
-        <div className="wgl-note">Ruangan: {Object.values(ROOMS).map((r) => r.short).join(' • ')}</div>
+        <div className="wgl-note">Laboratorium: {Object.values(ROOMS).map((r) => r.short).join(' • ')}</div>
       </div>
     </div>
   );
@@ -52,7 +50,7 @@ export function hasWebGL(): boolean {
       (canvas.getContext('webgl') as WebGLRenderingContext | null) ||
       (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
     return !!gl;
-  } catch (e) {
+  } catch {
     return false;
   }
 }

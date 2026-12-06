@@ -842,3 +842,356 @@ html[data-theme="high"] .nm-door{ fill:#FACC15; }
   .tt-footer-links{ gap:14px; flex-wrap:wrap; }
   .door-name{ font-size:12px; }
 }
+
+/* ============================================================
+   REVISI MENYELURUH: Dropdown Solid, Skeleton, Hotspot BLE,
+   Micro-Animations, Tur 2D/3D, Mini-bar, Info Ruang, Footer
+   ============================================================ */
+
+/* 1. Dropdown Solid Opaque (tidak tembus teks di belakangnya) */
+.dropdown-wrap.is-open{ position:relative; z-index:55; }
+.dropdown-menu.dropdown-solid{
+  background:#FFFFFF !important;
+  opacity:1 !important;
+  border:1px solid #E2E8F0;
+  box-shadow:0 20px 40px -12px rgba(15,23,42,.24), 0 4px 12px rgba(15,23,42,.08);
+  z-index:55;
+}
+
+/* 2. Loading Skeleton Halus */
+.preview-visual-skeleton-wrap{
+  position:relative;
+  aspect-ratio:16/10;
+  background:#E2E8F0;
+  overflow:hidden;
+}
+.preview-visual-skeleton-wrap img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:opacity .35s ease;
+}
+.preview-visual-skeleton-wrap img.is-loading{ opacity:0; }
+.preview-visual-skeleton-wrap img.is-loaded{ opacity:1; }
+
+.visual-skeleton{
+  position:absolute;
+  inset:0;
+  z-index:4;
+  background:#E8EEF7;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.skeleton-shimmer{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.7) 50%, transparent 80%);
+  animation:skeletonSlide 1.4s ease-in-out infinite;
+}
+@keyframes skeletonSlide{
+  from{ transform:translateX(-100%); }
+  to{ transform:translateX(100%); }
+}
+.skeleton-label{
+  position:relative;
+  z-index:1;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--navy);
+  background:rgba(255,255,255,.92);
+  padding:8px 14px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);
+}
+
+/* 3. Micro-animations pada Fitur & Cara Kerja */
+.micro-card{
+  transition:transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s ease, border-color .24s ease;
+}
+.micro-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-md);
+  border-color:#BFDBFE;
+}
+.micro-card .feature-ic,
+.micro-card .how-ic,
+.micro-card .step-num,
+.micro-card .quick-ic{
+  transition:transform .24s cubic-bezier(.22,1,.36,1);
+}
+.micro-card:hover .feature-ic,
+.micro-card:hover .how-ic,
+.micro-card:hover .step-num,
+.micro-card:hover .quick-ic{
+  transform:scale(1.08);
+}
+
+/* 4. Bedah Teknologi BLE Interaktif (4 Hotspot) */
+.ble-canvas-card{ height:410px; }
+.ble-canvas-hint{
+  position:absolute;
+  left:12px;
+  bottom:12px;
+  z-index:25;
+  font-size:11px;
+  font-weight:700;
+  color:var(--navy);
+  background:rgba(255,255,255,.94);
+  border:1px solid var(--border);
+  padding:5px 10px;
+  border-radius:999px;
+  pointer-events:none;
+}
+.ble-part-label{
+  cursor:pointer;
+  pointer-events:auto;
+  transition:transform .16s ease, background .16s ease, color .16s ease, border-color .16s ease;
+}
+.ble-part-label:hover,
+.ble-part-label.active{
+  background:var(--navy);
+  color:#FFFFFF;
+  border-color:var(--navy);
+  transform:scale(1.06);
+}
+.ble-interactive-col{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.ble-hotspot-btn{
+  cursor:pointer;
+  text-align:left;
+  width:100%;
+  transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.ble-hotspot-btn:hover{
+  transform:translateY(-2px);
+  border-color:#93C5FD;
+  box-shadow:var(--shadow-sm);
+}
+.ble-hotspot-btn.active{
+  border-color:var(--navy);
+  background:#F8FAFF;
+  box-shadow:0 0 0 2px rgba(30,58,138,.15);
+}
+.ble-hotspot-btn.active .ble-part-ic{
+  background:var(--navy);
+  color:#FFFFFF;
+}
+.ble-part-body{ min-width:0; flex:1; }
+.ble-part-top{ display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+.ble-part-badge{
+  font-size:10px;
+  font-weight:800;
+  color:var(--navy);
+  background:var(--navy-soft);
+  padding:2px 7px;
+  border-radius:999px;
+}
+.ble-detail-box{
+  background:#FFFFFF;
+  border:1.5px solid #BFDBFE;
+  border-radius:var(--r-lg);
+  padding:15px 16px;
+  box-shadow:var(--shadow-sm);
+  animation:pop .2s ease both;
+}
+.ble-detail-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.ble-detail-kicker{ font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--emerald-d); display:block; }
+.ble-detail-title{ font-size:15px; font-weight:800; color:var(--text); margin-top:2px; }
+.ble-detail-text{ font-size:12.8px; color:var(--text-soft); line-height:1.55; }
+.ble-detail-spec{ display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:11.5px; font-weight:700; color:var(--navy); background:var(--navy-soft); padding:5px 10px; border-radius:999px; }
+
+.ble-fallback-ring{
+  width:76px; height:76px; border-radius:50%;
+  background:var(--navy-soft); color:var(--navy);
+  display:grid; place-items:center;
+}
+.ble-fallback-pills{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:0 16px; }
+
+/* Zona chips */
+.zona-door-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.zona-door-chip{
+  font-size:11px;
+  font-weight:700;
+  color:#FFFFFF;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);
+  padding:4px 9px;
+  border-radius:999px;
+}
+
+/* 5. Tur 3D: View Toggle (2D/3D), 5 Controls, Mini-bar, 2D Stage */
+.tur-head-actions{ display:flex; align-items:center; gap:10px; }
+.view-toggle{
+  display:inline-flex;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:4px;
+  gap:4px;
+  box-shadow:var(--shadow-sm);
+}
+.vt-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 13px;
+  border-radius:9px;
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--text-soft);
+  transition:all .16s ease;
+}
+.vt-btn:hover{ color:var(--navy); background:var(--navy-soft); }
+.vt-btn.active{ background:var(--navy); color:#FFFFFF; box-shadow:0 4px 12px -6px rgba(30,58,138,.8); }
+
+.tur-controls.tur-controls-5{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+  padding:14px 16px 0;
+}
+.tur-minibar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:12px 16px 10px;
+  padding:11px 14px;
+  border-radius:12px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+}
+.tur-minibar-status{ display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+.tur-minibar-dot{ width:11px; height:11px; border-radius:50%; flex:0 0 auto; }
+.tur-minibar-text{ display:flex; flex-direction:column; min-width:0; }
+.tur-minibar-text strong{ font-size:13px; font-weight:800; color:var(--text); }
+.tur-minibar-text span{ font-size:11.5px; font-weight:600; color:var(--muted); }
+
+.tur-2d-stage{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:46px 18px 18px;
+  background:linear-gradient(180deg,#f1f6fd,#e6eefb);
+}
+.tur-2d-svg{ max-height:100%; max-width:100%; background:#FFFFFF !important; border-radius:14px; box-shadow:var(--shadow-sm); }
+.nm-room-orange.is-selected{ fill:#FED7AA; stroke:#B45309; stroke-width:2.2; }
+.nm-lift.is-selected{ fill:#BFDBFE; stroke:#1E3A8A; stroke-width:2.2; }
+.nm-stairs.is-selected{ fill:#E2E8F0; stroke:#0F172A; stroke-width:2.2; }
+.tangga-warn{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#475569; background:var(--surface-3); padding:7px 11px; border-radius:9px; }
+.wgl-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+
+/* 6. Info Ruang Interaktif */
+.room-visual-banner{
+  padding:14px 16px 0;
+  background:var(--surface);
+}
+.room-visual-svg{
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:12px;
+}
+.room-hero{ flex-wrap:wrap; }
+.room-hero-meta{ flex:1; min-width:180px; }
+.room-tts-btn{ flex:0 0 auto; }
+.prac-pill-btn{
+  cursor:pointer;
+  transition:all .16s ease;
+}
+.prac-pill-btn:hover{
+  border-color:var(--navy);
+  transform:translateY(-1px);
+}
+.prac-pill-btn.active{
+  background:var(--navy);
+  color:#FFFFFF;
+  border-color:var(--navy);
+}
+.prac-detail-card{
+  margin-top:12px;
+  background:var(--surface-2);
+  border:1px solid #BFDBFE;
+  border-radius:var(--r-md);
+  padding:14px;
+  animation:pop .18s ease both;
+}
+.prac-detail-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+.prac-detail-head strong{ font-size:13.5px; color:var(--text); }
+.prac-schedule{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; color:var(--navy); background:var(--navy-soft); padding:4px 9px; border-radius:999px; }
+.prac-detail-summary{ font-size:12.5px; color:var(--text-soft); line-height:1.5; }
+.prac-tools{ margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+.prac-tools-label{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; }
+.prac-tools-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.prac-tool-chip{ font-size:11.5px; font-weight:700; color:var(--text); background:#FFFFFF; border:1px solid var(--border); padding:4px 9px; border-radius:8px; }
+
+.facility-tabs{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+.facility-tab{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 15px;
+  border-radius:12px;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  font-size:13px;
+  font-weight:800;
+  color:var(--text-soft);
+  transition:all .16s ease;
+}
+.facility-tab.is-ok.active{ border-color:var(--emerald); background:var(--emerald-soft); color:var(--emerald-d); }
+.facility-tab.is-avoid.active{ border-color:var(--stairs); background:#F1F5F9; color:#0F172A; }
+
+.facility-access-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facility-card{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:18px;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .2s, box-shadow .2s;
+}
+.facility-card.is-ok.is-focused{ border-color:var(--emerald); box-shadow:0 0 0 2px rgba(5,150,105,.15); }
+.facility-card.is-avoid.is-focused{ border-color:var(--stairs); box-shadow:0 0 0 2px rgba(71,85,105,.15); }
+.fc-head{ display:flex; align-items:flex-start; gap:11px; margin-bottom:12px; }
+.fc-ic{ width:40px; height:40px; border-radius:11px; display:grid; place-items:center; flex:0 0 auto; }
+.fc-ic.ok{ background:var(--emerald-soft); color:var(--emerald-d); }
+.fc-ic.avoid{ background:#F1F5F9; color:var(--stairs); }
+.fc-title-wrap{ flex:1; min-width:0; }
+.fc-title{ font-size:14.5px; font-weight:800; color:var(--text); }
+.fc-badge{ display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:999px; margin-top:4px; }
+.fc-badge.ok{ background:var(--emerald-soft); color:var(--emerald-d); border:1px solid #A7F3D0; }
+.fc-badge.avoid{ background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; }
+.fc-meta{ display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--text-soft); margin-bottom:8px; }
+.fc-desc{ font-size:12.5px; color:var(--text-soft); line-height:1.5; }
+.fc-guide{ font-size:12px; color:var(--muted); line-height:1.5; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); }
+
+/* 7. Footer seragam & Navbar mid-width fit */
+.tt-footer-sub{ display:block; font-size:11px; font-weight:600; color:var(--muted); margin-top:1px; }
+.tt-footer-links button.active{ color:var(--navy); text-decoration:underline; text-underline-offset:4px; }
+.tt-footer-app{ margin-top:20px; }
+
+@media (max-width:1180px){
+  .app-navbar .brand-tag{ display:none; }
+  .app-navbar .nav-link{ padding:8px 10px; font-size:12.5px; }
+}
+@media (max-width:820px){
+  .tt-footer-app{ padding-bottom:86px; }
+  .tur-controls.tur-controls-5{ grid-template-columns:repeat(3,1fr); }
+  .facility-access-grid{ grid-template-columns:1fr; }
+}
+@media (max-width:520px){
+  .tur-controls.tur-controls-5{ grid-template-columns:repeat(2,1fr); }
+}

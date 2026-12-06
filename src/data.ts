@@ -27,10 +27,10 @@ export const MAPS_URL = 'https://maps.google.com/maps?cid=13660389833160627068';
 export interface Door {
   n: number;
   id: string;
-  label: string;      // label panjang
-  short: string;      // label ringkas
-  note: string;       // keterangan arah/posisi
-  beacon: string;     // kode beacon
+  label: string;       // label panjang
+  short: string;       // label ringkas
+  note: string;        // keterangan arah/posisi
+  beacon: string;      // kode beacon
   room: string | null; // room key terkait (null = lift/tangga)
   color: string;
 }
@@ -41,20 +41,20 @@ export const DOORS: Door[] = [
   { n: 3, id: 'robotika1', label: 'Pintu 1 Lab Robotika', short: 'Robotika 1', note: 'Kiri Lift', beacon: 'B2', room: 'robotika', color: COLORS.orange },
   { n: 4, id: 'lift', label: 'Pintu Lift Lt. 4', short: 'Lift', note: 'Tengah — titik awal', beacon: 'B1', room: null, color: COLORS.navy },
   { n: 5, id: 'robotika2', label: 'Pintu 2 Lab Robotika', short: 'Robotika 2', note: 'Kanan Lift', beacon: 'B3', room: 'robotika', color: COLORS.orange },
-  { n: 6, id: 'tangga', label: 'Pintu Tangga', short: 'Tangga', note: 'Timur — dihindari kursi roda', beacon: '—', room: null, color: COLORS.stairs },
+  { n: 6, id: 'tangga', label: 'Pintu Tangga Timur', short: 'Tangga', note: 'Timur — bebas beacon, dihindari kursi roda', beacon: '—', room: null, color: COLORS.stairs },
 ];
 
-// Posisi SVG pintu pada denah 2D (viewBox 360 x 240)
+// Posisi SVG pintu pada denah 2D (viewBox 380 x 260)
 export const DOOR_SVG_X: Record<string, number> = {
-  fisika2: 52,
-  fisika1: 100,
-  robotika1: 158,
-  lift: 205,
-  robotika2: 253,
-  tangga: 300,
+  fisika2: 54,
+  fisika1: 124,
+  robotika1: 180,
+  lift: 228,
+  robotika2: 276,
+  tangga: 329,
 };
-export const CORRIDOR_Y = 128;
-export const LIFT_SVG_X = 205;
+export const CORRIDOR_Y = 123;
+export const LIFT_SVG_X = 228;
 
 // ============================================================
 // RUANGAN (3 tab Info Ruang)
@@ -72,6 +72,7 @@ export interface RoomInfo {
   access: string;
   praktikum?: string[];
   doors: string;
+  beaconLabel: string;
   dist: string;
   time: string;
 }
@@ -89,7 +90,8 @@ export const ROOMS: Record<string, RoomInfo> = {
     hours: 'Senin-Jumat, 08.00-16.00 WIB',
     access: 'Akses datar penuh dari Lift Lt. 4 tanpa tangga. Ruang besar dengan 2 pintu mengapit Lift (Pintu 1 kiri & Pintu 2 kanan).',
     praktikum: ['Fisika 1', 'Fisika 2', 'Robotika', 'Capstone Design'],
-    doors: 'Pintu 1 (Kiri Lift) & Pintu 2 (Kanan Lift)',
+    doors: 'Pintu 1 (Kiri Lift • B2) & Pintu 2 (Kanan Lift • B3)',
+    beaconLabel: 'Beacon B2 & B3',
     dist: '±6 m',
     time: '±1 menit',
   },
@@ -105,7 +107,8 @@ export const ROOMS: Record<string, RoomInfo> = {
     hours: 'Senin-Jumat, 08.00-16.00 WIB',
     access: 'Akses datar dari koridor utama via Pintu Lab Fisika 1 (Beacon B4), bebas tangga dari Lift Lt. 4.',
     praktikum: ['Fisika 1', 'Fisika Dasar'],
-    doors: 'Pintu Lab Fisika 1 (Utara)',
+    doors: 'Pintu Lab Fisika 1 (Utara • B4)',
+    beaconLabel: 'Beacon B4',
     dist: '±12 m',
     time: '±2 menit',
   },
@@ -121,11 +124,92 @@ export const ROOMS: Record<string, RoomInfo> = {
     hours: 'Senin-Jumat, 08.00-16.00 WIB',
     access: 'Akses datar dari koridor utama via Pintu Lab Fisika 2 (Beacon B5), bebas tangga dari Lift Lt. 4.',
     praktikum: ['Fisika 2', 'Fisika Terapan'],
-    doors: 'Pintu Lab Fisika 2 (Barat)',
+    doors: 'Pintu Lab Fisika 2 (Barat • B5)',
+    beaconLabel: 'Beacon B5',
     dist: '±16 m',
     time: '±2 menit',
   },
 };
+
+export interface PraktikumDetail {
+  name: string;
+  summary: string;
+  tools: string[];
+  schedule: string;
+}
+
+export const PRAKTIKUM_INFO: Record<string, PraktikumDetail> = {
+  'Fisika 1': {
+    name: 'Praktikum Fisika 1 (Mekanika & Termodinamika)',
+    summary: 'Pengukuran dasar, kinematika, dinamika benda tegar, dan getaran harmonik untuk mahasiswa teknik semester awal.',
+    tools: ['Jangka sorong digital', 'Air track & sensor gerak', 'Pendulum & stopwatch presisi', 'Kalorimeter'],
+    schedule: 'Senin–Kamis • Sesi Pagi & Siang',
+  },
+  'Fisika 2': {
+    name: 'Praktikum Fisika 2 (Listrik, Magnet & Optik)',
+    summary: 'Eksperimen hukum Ohm, rangkaian RC/RLC, medan magnet, dan pembiasan/difraksi gelombang cahaya.',
+    tools: ['Osiloskop digital 2-kanal', 'Power supply DC teregulasi', 'Multimeter presisi', 'Bangku optik & laser'],
+    schedule: 'Selasa–Jumat • Sesi Pagi & Siang',
+  },
+  Robotika: {
+    name: 'Praktikum Robotika & Sistem Tertanam',
+    summary: 'Perancangan robot bergerak, kendali PID, pembacaan sensor ultrasonik/IMU, serta integrasi mikrokontroler BLE/IoT.',
+    tools: ['ESP32 & Arduino DevKit', 'Lengan robotik 6-DOF', 'Sensor LiDAR / ultrasonik', 'Driver motor & modul BLE'],
+    schedule: 'Rabu–Jumat • Lab Robotika & Inovasi',
+  },
+  'Capstone Design': {
+    name: 'Capstone Design (Proyek Inovasi Multidisiplin)',
+    summary: 'Pengembangan prototipe rekayasa mahasiswa tingkat akhir — termasuk riset sistem kampus cerdas, otomasi, dan teknologi bantu disabilitas.',
+    tools: ['3D Printer PLA', 'Soldering station & logic analyzer', 'Workstation CAD/Simulasi', 'Kit prototipe IoT'],
+    schedule: 'Fleksibel (Reservasi Mahasiswa)',
+  },
+  'Fisika Dasar': {
+    name: 'Praktikum Fisika Dasar',
+    summary: 'Pengenalan metode pengukuran eksperimental, analisis ralat, dan hukum dasar mekanika fluida.',
+    tools: ['Neraca analitik', 'Tabung viskositas', 'Sensor gaya & dinamometer'],
+    schedule: 'Senin–Rabu • Lab Fisika 1',
+  },
+  'Fisika Terapan': {
+    name: 'Praktikum Fisika Terapan',
+    summary: 'Penerapan prinsip elektromagnetisme, interferometri, dan instrumentasi sensor pada rekayasa industri.',
+    tools: ['Generator fungsi', 'Bridge Wheatstone', 'Spektrometer sederhana'],
+    schedule: 'Kamis–Jumat • Lab Fisika 2',
+  },
+};
+
+export interface AccessFacility {
+  id: string;
+  title: string;
+  badge: string;
+  accessible: boolean;
+  beacon: string;
+  position: string;
+  summary: string;
+  guidance: string;
+}
+
+export const FLOOR4_FACILITIES: AccessFacility[] = [
+  {
+    id: 'lift',
+    title: 'Lift Lt. 4 (Akses Utama)',
+    badge: 'Direkomendasikan • Beacon B1',
+    accessible: true,
+    beacon: 'B1 (-48 dBm di depan pintu lift)',
+    position: 'Pintu 4 • Tengah koridor (titik awal rute)',
+    summary: 'Akses vertikal ramah kursi roda dan penyandang disabilitas. Terhubung langsung dengan koridor datar menuju seluruh laboratorium tanpa undakan.',
+    guidance: 'Keluar dari Lift Lt. 4, hadapkan kursi roda ke koridor hijau datar: belok kiri (Barat) untuk Pintu 1 Lab Robotika, Lab Fisika 1, dan Lab Fisika 2; belok kanan (Timur) untuk Pintu 2 Lab Robotika.',
+  },
+  {
+    id: 'tangga',
+    title: 'Tangga Timur (Dihindari)',
+    badge: 'Bebas Beacon • Dihindari Kursi Roda',
+    accessible: false,
+    beacon: '— (Area bebas BLE Beacon)',
+    position: 'Pintu 6 • Sayap paling Timur koridor',
+    summary: 'Akses tangga konvensional di sisi timur gedung. Sengaja ditandai bebas BLE Beacon dan otomatis dilewati/dihindari oleh algoritma rute kursi roda Tuntun.',
+    guidance: 'Jika Anda menggunakan kursi roda atau mengaktifkan Prioritas Rute Kursi Roda, sistem Tuntun mengarahkan seluruh perjalanan dari/menuju Lift Lt. 4 dan memberi peringatan bila mendekati sayap timur.',
+  },
+];
 
 // ============================================================
 // TUJUAN NAVIGASI (4 pintu tujuan)
@@ -156,7 +240,7 @@ function corridorSteps(doorX: number, doorBeacon: string, doorName: string): Des
     { x: LIFT_SVG_X, y: CORRIDOR_Y, label: 'Lift Lt. 4', beacon: 'B1', kicker: 'Titik 1 • Lift Lt. 4', banner: 'Mulai dari Lift Lt. 4. Hadapkan kursi ke koridor datar ramah kursi roda.' },
     { x: midX, y: CORRIDOR_Y, label: 'Koridor Datar', beacon: 'B1', kicker: 'Titik 2 • Koridor Datar', banner: `Telusuri koridor datar menuju ${doorName}. Permukaan rata, bebas tangga.` },
     { x: doorX, y: CORRIDOR_Y, label: 'Depan Pintu', beacon: doorBeacon, kicker: 'Titik 3 • Depan Pintu', banner: `Anda hampir tiba di ${doorName}. Beacon ${doorBeacon} terdeteksi semakin kuat.` },
-    { x: doorX, y: CORRIDOR_Y - 24, label: 'Pintu Tujuan', beacon: doorBeacon, kicker: 'Titik 4 • Pintu Tujuan', banner: `Anda tiba di ${doorName}. Selamat, tujuan tercapai.` },
+    { x: doorX, y: 100, label: 'Pintu Tujuan', beacon: doorBeacon, kicker: 'Titik 4 • Pintu Tujuan', banner: `Anda tiba di ${doorName}. Selamat, tujuan tercapai.` },
   ];
 }
 
@@ -202,13 +286,56 @@ export const DOORINFO: Record<string, DoorInfo> = {
   robotika1: { title: 'Pintu 1 Lab Robotika', sub: 'Kiri Lift', icon: 'bot', color: COLORS.orange, target: 'robotika', desc: 'Pintu 1 Lab Robotika dan Inovasi, di kiri Lift (Beacon B2).' },
   lift: { title: 'Pintu Lift Lt. 4', sub: 'Tengah — titik awal', icon: 'arrow-up-down', color: COLORS.navy, target: null, desc: 'Pintu Lift Lt. 4, tepat di tengah depan koridor. Titik awal navigasi (Beacon B1).' },
   robotika2: { title: 'Pintu 2 Lab Robotika', sub: 'Kanan Lift', icon: 'bot', color: COLORS.orange, target: 'robotika', desc: 'Pintu 2 Lab Robotika dan Inovasi, di kanan Lift (Beacon B3).' },
-  tangga: { title: 'Pintu Tangga', sub: 'Timur — dihindari kursi roda', icon: 'ban', color: COLORS.stairs, target: null, desc: 'Pintu & railing hijau area Tangga di sayap timur. Dihindari untuk pengguna kursi roda.' },
+  tangga: { title: 'Pintu Tangga Timur', sub: 'Timur — bebas beacon, dihindari kursi roda', icon: 'ban', color: COLORS.stairs, target: null, desc: 'Pintu & railing hijau area Tangga di sayap timur. Area ini bebas beacon dan otomatis dihindari pada rute kursi roda.' },
 };
 
-export interface TechSpec { icon: string; title: string; desc: string; }
+export type BlePartId = 'esp32' | 'baterai' | 'tp4056' | 'casing';
+
+export interface TechSpec {
+  id: BlePartId;
+  icon: string;
+  title: string;
+  badge: string;
+  desc: string;
+  detail: string;
+  specs: string;
+}
+
 export const BLE_PARTS: TechSpec[] = [
-  { icon: 'cpu', title: 'ESP32 DevKit', desc: 'Mikrokontroler Wi-Fi + BLE yang memancarkan sinyal beacon (RSSI).' },
-  { icon: 'battery-charging', title: 'Baterai 18650', desc: 'Sumber daya portabel agar beacon dapat ditempatkan di titik strategis.' },
-  { icon: 'plug-zap', title: 'Modul TP4056', desc: 'Pengisi daya & proteksi baterai lithium untuk operasional berkelanjutan.' },
-  { icon: 'box', title: 'Casing 3D', desc: 'Casing hasil cetak 3D yang ringkas, tahan debu, dan mudah dipasang.' },
+  {
+    id: 'esp32',
+    icon: 'cpu',
+    title: 'ESP32 DevKit',
+    badge: 'Pemancar BLE',
+    desc: 'Mikrokontroler Wi-Fi + BLE yang memancarkan paket sinyal beacon (UUID, Major, Minor) secara berkala.',
+    detail: 'Bertugas menyiarkan sinyal Bluetooth Low Energy hemat daya pada 5 titik koridor Lantai 4. Kekuatan sinyal (RSSI) dibaca oleh Web Bluetooth API lalu disaring (RSSI smoothing) untuk mendeteksi zona pintu secara akurat tanpa NFC atau QR.',
+    specs: 'BLE 4.2/5 • RSSI Smoothing • 5 Unit (B1–B5)',
+  },
+  {
+    id: 'baterai',
+    icon: 'battery-charging',
+    title: 'Baterai 18650',
+    badge: 'Catu Daya Mandiri',
+    desc: 'Baterai Li-Ion isi ulang 3,7 V berkapasitas tinggi untuk operasi portabel tanpa kabel PLN.',
+    detail: 'Membuat setiap unit BLE Beacon dapat dipasang langsung di dinding dekat pintu laboratorium atau lift tanpa memerlukan stopkontak dinding maupun penarikan kabel tambahan.',
+    specs: 'Li-Ion 3,7 V • Holder Terpasang • Operasi Portabel',
+  },
+  {
+    id: 'tp4056',
+    icon: 'plug-zap',
+    title: 'Modul TP4056',
+    badge: 'Charger & Proteksi',
+    desc: 'Modul pengisi daya USB Type-C lengkap dengan proteksi overcharge dan over-discharge.',
+    detail: 'Mengatur siklus pengisian daya baterai 18650 dengan aman serta melindungi sel baterai dari korsleting maupun penurunan tegangan berlebih selama pemantauan koridor berlangsung.',
+    specs: 'Input Type-C 5 V • Proteksi BMS • LED Indikator',
+  },
+  {
+    id: 'casing',
+    icon: 'box',
+    title: 'Casing 3D',
+    badge: 'Pelindung Dinding',
+    desc: 'Casing hasil cetak 3D (PLA) lengkap dengan pelat dudukan dinding dan penutup depan.',
+    detail: 'Melindungi rangkaian ESP32, baterai, dan TP4056 dari debu serta benturan ringan di koridor kampus, sekaligus memudahkan pemasangan rapi pada tinggi dinding 2,35 meter.',
+    specs: 'Filamen PLA • Wall Mount • Penutup Sekrup',
+  },
 ];

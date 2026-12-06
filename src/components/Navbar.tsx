@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import {
   Compass, Home, Boxes, Navigation, Info, Accessibility, Volume2, VolumeX,
   LogOut, LogIn, Bluetooth, Menu, X, MapPin,
 } from 'lucide-react';
 import { useApp, Page } from '../AppContext';
 
-const PAGES: { key: Page; label: string; short: string; Icon: React.ComponentType<{ size?: number }> }[] = [
+const PAGES: { key: Page; label: string; short: string; Icon: LucideIcon }[] = [
   { key: 'beranda', label: 'Beranda', short: 'Beranda', Icon: Home },
   { key: 'tur', label: 'Tur 3D', short: 'Tur 3D', Icon: Boxes },
   { key: 'navigasi', label: 'Navigasi BLE', short: 'Navigasi', Icon: Navigation },

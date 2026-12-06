@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Compass, Mail, Lock, User, ShieldCheck, ArrowRight, UserRound, GraduationCap,
-  Eye, EyeOff, ArrowLeft, LogIn,
+  Eye, EyeOff, ArrowLeft, LogIn, Volume2, Accessibility, Type, Radio,
 } from 'lucide-react';
 import { useApp } from '../AppContext';
 
@@ -36,7 +36,7 @@ export default function LoginPage({ onBack }: Props) {
         role,
         name: name || email.split('@')[0],
       });
-    }, 550);
+    }, 350);
   };
 
   return (
@@ -57,7 +57,7 @@ export default function LoginPage({ onBack }: Props) {
         <h1 className="login-title">{mode === 'masuk' ? 'Masuk ke Tuntun' : 'Daftar Akun Tuntun'}</h1>
         <p className="login-sub">
           {mode === 'masuk'
-            ? 'Masuk untuk menyimpan preferensi aksesibilitas & riwayat perjalanan.'
+            ? 'Masuk untuk menyimpan preferensi panduan suara, rute kursi roda, & ukuran teks.'
             : 'Buat akun untuk pengalaman tur kampus yang dipersonalisasi.'}
         </p>
 
@@ -125,12 +125,12 @@ export default function LoginPage({ onBack }: Props) {
       <div className="login-side">
         <div className="login-side-card">
           <div className="lsc-badge"><ShieldCheck size={15} /> Aksesibel untuk semua</div>
-          <h3 className="lsc-title">Ramah kursi roda, low-vision, &amp; pengguna baru.</h3>
+          <h3 className="lsc-title">Ramah kursi roda, panduan suara TTS, &amp; pengguna baru.</h3>
           <ul className="lsc-list">
-            <li><Compass size={16} /> Antarmuka terang &amp; bersih</li>
-            <li><Compass size={16} /> Panduan suara Bahasa Indonesia</li>
-            <li><Compass size={16} /> Rute datar tanpa tangga</li>
-            <li><Compass size={16} /> Info ruang muncul otomatis</li>
+            <li><Volume2 size={16} /> Panduan suara TTS (Web Speech API id-ID)</li>
+            <li><Accessibility size={16} /> Prioritas rute kursi roda bebas tangga</li>
+            <li><Type size={16} /> Pilihan ukuran teks Normal &amp; Besar</li>
+            <li><Radio size={16} /> Info ruang muncul otomatis via 5 BLE Beacon</li>
           </ul>
         </div>
       </div>

@@ -1,18 +1,22 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import {
-  Boxes, Navigation, Volume2, MapPin, Clock, Accessibility, ArrowRight, Play,
-  Building2, Sparkles, Compass, ShieldCheck, GraduationCap, ChevronRight, Radio,
-  Cpu, BatteryCharging, PlugZap, Box, Landmark, Construction,
+  Boxes, Navigation, Volume2, MapPin, ArrowRight, Play, Building2, Sparkles,
+  GraduationCap, ChevronRight, Radio, Cpu, BatteryCharging, PlugZap, Box, Landmark,
+  Construction, Compass, Bluetooth, CheckCircle2,
 } from 'lucide-react';
 import { useApp } from '../AppContext';
-import { MAPS_URL, ADDRESS, BLE_PARTS } from '../data';
+import { ADDRESS, BLE_PARTS, BlePartId, DOORS } from '../data';
 import Masjid3D from '../components/three/Masjid3D';
 import BeaconExploded3D from '../components/three/BeaconExploded3D';
 import { hasWebGL } from '../components/three/WebGLFallback';
 import gerbangImg from '../assets/gerbang-uii.jpg';
 
-const PART_ICON: Record<string, React.ComponentType<{ size?: number }>> = {
-  cpu: Cpu, 'battery-charging': BatteryCharging, 'plug-zap': PlugZap, box: Box,
+const PART_ICON: Record<string, LucideIcon> = {
+  cpu: Cpu,
+  'battery-charging': BatteryCharging,
+  'plug-zap': PlugZap,
+  box: Box,
 };
 
 interface Props {
@@ -25,6 +29,7 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
   const heroRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
   const [webgl] = useState(() => hasWebGL());
+  const [activePart, setActivePart] = useState<BlePartId>('esp32');
 
   useEffect(() => {
     const onScroll = () => {
@@ -40,8 +45,12 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const currentPart = BLE_PARTS.find((p) => p.id === activePart) || BLE_PARTS[0];
+
   const readIntro = () => {
-    speak('Selamat datang di Tuntun. Kenali kampus dari rumah, bernavigasi aman di dalam gedung. Tuntun menghadirkan tur kampus tiga dimensi, navigasi indoor berbasis B L E Beacon, dan panduan suara Bahasa Indonesia, langsung dari browser tanpa perlu memasang aplikasi.');
+    speak(
+      'Selamat datang di Tuntun. Kenali kampus dari rumah, bernavigasi aman di dalam gedung. Pada zona uji coba Lantai 4 Gedung Lab F T I U I I, 6 titik pintu terpetakan dengan 5 unit E S P 32 B L E Beacon, sedangkan area Tangga Timur ditandai bebas beacon dan dihindari untuk kursi roda.'
+    );
   };
 
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -52,11 +61,13 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
       <section className="landing-hero" ref={heroRef}>
         <div className="wrap hero2">
           <div className="hero2-left">
-            <span className="landing-badge"><Sparkles size={15} /> Tur Kampus 3D &amp; Navigasi Inklusif</span>
+            <span className="landing-badge"><Sparkles size={15} /> Tur Kampus 3D &amp; Navigasi Inklusif · PKM-KC</span>
             <h1 className="landing-title">Kenali Kampus dari Rumah, Bernavigasi Aman di Dalam Gedung.</h1>
             <p className="landing-sub">
               Tuntun menghadirkan <b>tur kampus 3D (WebGL)</b>, <b>navigasi indoor berbasis BLE Beacon</b>,
-              dan <b>panduan suara TTS Bahasa Indonesia</b> — langsung di browser, tanpa memasang aplikasi.
+              dan <b>panduan suara TTS Bahasa Indonesia</b> — langsung di browser tanpa aplikasi tambahan.
+              Pada zona uji coba Lantai 4 FTI UII, <b>6 titik pintu terpetakan dengan 5 unit ESP32 BLE Beacon</b>{' '}
+              (area Tangga Timur ditandai bebas beacon &amp; dihindari untuk kursi roda).
             </p>
             <div className="landing-cta">
               <button className="btn btn-primary btn-lg" onClick={() => go('zona')}>
@@ -74,7 +85,7 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
           <div className="hero2-right">
             <div className="landing-visual landing-visual-masjid">
               {webgl ? (
-                <Suspense fallback={<div className="visual-loading">Memuat model 3D…</div>}>
+                <Suspense fallback={<img src={gerbangImg} alt="Gerbang Kampus UII" />}>
                   <Masjid3D scrollProgress={progress} />
                 </Suspense>
               ) : (
@@ -82,77 +93,176 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
               )}
               <span className="landing-visual-badge"><Landmark size={14} /> Masjid Ulil Albab UII</span>
               <div className="landing-visual-caption">
-                <div className="lvc-title">Masjid Ulil Albab UII</div>
-                <div className="lvc-sub">Ikon kampus — putar mengikuti scroll</div>
+                <div className="lvc-title">Masjid Ulil Albab UII (Model 3D Interaktif)</div>
+                <div className="lvc-sub">Drag mouse untuk putar 360° • Berotasi halus mengikuti scroll</div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ====== FITUR / BEDAH TEKNOLOGI BLE ====== */}
+      {/* ====== BEDAH TEKNOLOGI BLE & FITUR ====== */}
       <section className="landing-section alt" id="fitur">
         <div className="wrap">
           <div className="landing-section-head">
-            <span className="eyebrow">Bedah Teknologi</span>
-            <h2 className="landing-h2">Di balik navigasi: BLE Beacon ESP32</h2>
-            <p className="landing-lead">5 unit ESP32 BLE Beacon dipasang di titik strategis untuk mendeteksi posisi & memicu info ruang otomatis.</p>
+            <span className="eyebrow">Bedah Teknologi ESP32 BLE Beacon</span>
+            <h2 className="landing-h2">5 Unit Beacon, 6 Titik Pintu Terpetakan Akurat</h2>
+            <p className="landing-lead">
+              6 titik pintu terpetakan dengan 5 unit ESP32 BLE Beacon (area Tangga Timur ditandai bebas beacon &amp; dihindari untuk kursi roda). Klik atau arahkan kursor pada 4 hotspot komponen di bawah ini.
+            </p>
           </div>
+
           <div className="ble-tech-grid">
             <div className="ble-canvas-card">
-              {webgl ? <BeaconExploded3D /> : <div className="ble-canvas-fallback"><Cpu size={48} /><span>ESP32 BLE Beacon</span></div>}
-            </div>
-            <div className="ble-parts">
-              {BLE_PARTS.map((p) => {
-                const PI = PART_ICON[p.icon] || Cpu;
-                return (
-                  <div key={p.title} className="ble-part-card">
-                    <span className="ble-part-ic"><PI size={20} /></span>
-                    <div>
-                      <div className="ble-part-title">{p.title}</div>
-                      <div className="ble-part-desc">{p.desc}</div>
-                    </div>
+              {webgl ? (
+                <BeaconExploded3D activePart={activePart} onSelectPart={setActivePart} />
+              ) : (
+                <div className="ble-canvas-fallback">
+                  <div className="ble-fallback-ring">
+                    <Cpu size={44} />
                   </div>
-                );
-              })}
+                  <span>Skema Interaktif ESP32 BLE Beacon</span>
+                  <div className="ble-fallback-pills">
+                    {BLE_PARTS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={`ble-part-label ${activePart === p.id ? 'active' : ''}`}
+                        onClick={() => setActivePart(p.id)}
+                      >
+                        {p.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <span className="ble-canvas-hint">Klik hotspot atau tombol komponen • Drag untuk putar 3D</span>
+            </div>
+
+            <div className="ble-interactive-col">
+              <div className="ble-parts" role="tablist" aria-label="Komponen ESP32 BLE Beacon">
+                {BLE_PARTS.map((p) => {
+                  const PI = PART_ICON[p.icon] || Cpu;
+                  const active = activePart === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      className={`ble-part-card ble-hotspot-btn ${active ? 'active' : ''}`}
+                      onClick={() => setActivePart(p.id)}
+                      onMouseEnter={() => setActivePart(p.id)}
+                    >
+                      <span className="ble-part-ic"><PI size={20} /></span>
+                      <div className="ble-part-body">
+                        <div className="ble-part-top">
+                          <span className="ble-part-title">{p.title}</span>
+                          <span className="ble-part-badge">{p.badge}</span>
+                        </div>
+                        <div className="ble-part-desc">{p.desc}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="ble-detail-box" aria-live="polite">
+                <div className="ble-detail-head">
+                  <div>
+                    <span className="ble-detail-kicker">Fungsi Komponen Terpilih</span>
+                    <h3 className="ble-detail-title">{currentPart.title}</h3>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => speak(`${currentPart.title}. ${currentPart.detail}`)}
+                  >
+                    <Volume2 size={15} /> Bacakan
+                  </button>
+                </div>
+                <p className="ble-detail-text">{currentPart.detail}</p>
+                <div className="ble-detail-spec"><CheckCircle2 size={14} /> {currentPart.specs}</div>
+              </div>
             </div>
           </div>
+
           <div className="feature-grid feature-grid-3">
-            <div className="feature-card">
+            <div className="feature-card micro-card">
               <span className="feature-ic" style={{ background: 'var(--navy-soft)', color: 'var(--navy)' }}><Boxes size={24} /></span>
               <h3 className="feature-title">Tur Kampus 3D</h3>
-              <p className="feature-text">Jelajahi interior Lantai 4 secara imersif lewat WebGL Three.js — 6 pintu bisa diklik.</p>
+              <p className="feature-text">Jelajahi interior Lantai 4 secara imersif lewat WebGL Three.js — 6 pintu Barat hingga Timur dapat diklik &amp; difokuskan.</p>
             </div>
-            <div className="feature-card">
+            <div className="feature-card micro-card">
               <span className="feature-ic" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}><Navigation size={24} /></span>
               <h3 className="feature-title">Navigasi BLE Beacon</h3>
-              <p className="feature-text">Rute indoor ramah kursi roda. Deteksi tiba otomatis tanpa NFC/QR.</p>
+              <p className="feature-text">5 unit ESP32 BLE Beacon memandu rute indoor bebas tangga &amp; menghindari Tangga Timur bagi pengguna kursi roda.</p>
             </div>
-            <div className="feature-card">
+            <div className="feature-card micro-card">
               <span className="feature-ic" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Volume2 size={24} /></span>
               <h3 className="feature-title">Panduan Suara TTS</h3>
-              <p className="feature-text">Instruksi arah dibacakan otomatis dalam Bahasa Indonesia.</p>
+              <p className="feature-text">Instruksi belok, status beacon, dan info ruang dibacakan otomatis dalam Bahasa Indonesia lewat Web Speech API.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====== CARA KERJA (3 LANGKAH) ====== */}
+      <section className="landing-section" id="cara-kerja">
+        <div className="wrap">
+          <div className="landing-section-head">
+            <span className="eyebrow">Alur Penggunaan</span>
+            <h2 className="landing-h2">3 Langkah Cara Kerja Tuntun</h2>
+            <p className="landing-lead">Satu aplikasi web lintas perangkat untuk tur jarak jauh dari rumah maupun navigasi indoor langsung di lokasi.</p>
+          </div>
+          <div className="how-grid">
+            <div className="how-step micro-card">
+              <span className="how-num">01</span>
+              <span className="how-ic"><Compass size={24} /></span>
+              <h3 className="how-title">Pilih Mode &amp; Kampus</h3>
+              <p className="how-text">Buka Tur 3D untuk mengenal tata letak 6 pintu Lantai 4 dari rumah, atau pilih Navigasi BLE saat berada di Gedung Lab FTI UII.</p>
+            </div>
+            <span className="how-arrow" aria-hidden="true"><ChevronRight size={24} /></span>
+            <div className="how-step micro-card">
+              <span className="how-num">02</span>
+              <span className="how-ic" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}><Bluetooth size={24} /></span>
+              <h3 className="how-title">Baca Sinyal 5 BLE Beacon</h3>
+              <p className="how-text">Web Bluetooth membaca RSSI dari 5 beacon (B1–B5) di sepanjang koridor datar sambil menghindari area Tangga Timur yang bebas beacon.</p>
+            </div>
+            <span className="how-arrow" aria-hidden="true"><ChevronRight size={24} /></span>
+            <div className="how-step micro-card">
+              <span className="how-num">03</span>
+              <span className="how-ic" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Volume2 size={24} /></span>
+              <h3 className="how-title">Tiba &amp; Info Ruang Otomatis</h3>
+              <p className="how-text">Saat tiba di depan pintu tujuan (-48 dBm), panduan suara TTS menyapa Anda dan kartu Info Laboratorium langsung terbuka.</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* ====== ZONA INTERAKTIF ====== */}
-      <section className="landing-section" id="zona">
+      <section className="landing-section alt" id="zona">
         <div className="wrap">
           <div className="landing-section-head">
             <span className="eyebrow">Zona Interaktif</span>
             <h2 className="landing-h2">Zona yang siap dijelajahi</h2>
-            <p className="landing-lead">UII FTI Lantai 4 aktif sekarang. Zona lain segera hadir.</p>
+            <p className="landing-lead">6 titik pintu terpetakan dengan 5 unit ESP32 BLE Beacon (area Tangga Timur ditandai bebas beacon &amp; dihindari untuk kursi roda).</p>
           </div>
           <div className="zona-active-card">
-            <span className="zona-pill"><Radio size={14} /> Aktif Sekarang</span>
+            <span className="zona-pill"><Radio size={14} /> Aktif Sekarang • Prototipe PKM-KC</span>
             <div className="zona-active-body">
               <span className="zona-ic"><Building2 size={28} /></span>
               <div>
                 <div className="zona-title">Gedung Laboratorium FTI UII — Lantai 4</div>
-                <div className="zona-sub">Lab Robotika &amp; Inovasi • Lab Fisika 1 • Lab Fisika 2</div>
+                <div className="zona-sub">Lab Robotika &amp; Inovasi (2 Pintu) • Lab Fisika 1 • Lab Fisika 2 • Lift Lt. 4 • Tangga Timur</div>
                 <div className="zona-loc"><MapPin size={14} /> {ADDRESS}</div>
+                <div className="zona-door-chips">
+                  {DOORS.map((d) => (
+                    <span key={d.id} className="zona-door-chip">
+                      P{d.n} {d.short} {d.beacon !== '—' ? `(${d.beacon})` : '(Bebas Beacon)'}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
             <div className="zona-actions">

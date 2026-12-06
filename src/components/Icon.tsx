@@ -1,11 +1,12 @@
 import React from 'react';
+import type { LucideIcon } from 'lucide-react';
 import {
   Bot, Presentation, Bath, Ban, ArrowUpDown, Camera, Armchair, PersonStanding,
   MapPin, Info, Check, Volume2, VolumeX, Navigation, DoorOpen, Building2, Compass,
   FlaskConical, Cpu, BatteryCharging, PlugZap, Box, ArrowUpRight,
 } from 'lucide-react';
 
-const MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+const MAP: Record<string, LucideIcon> = {
   bot: Bot,
   presentation: Presentation,
   bath: Bath,
