@@ -282,7 +282,7 @@ export default function TurPage({ onOpenRoom, onNavigate }: { onOpenRoom: (id: s
           <p className="hint-text" style={{ padding: '0 16px 14px' }}>
             <Hand size={14} />{' '}
             {viewMode === '3d'
-              ? 'Drag untuk memutar 360° • Scroll / cubit untuk zoom • Klik pintu untuk fokus kamera'
+              ? 'Drag kiri untuk putar 360° • Klik kanan / 2-jari untuk geser • Scroll untuk zoom • Klik pintu'
               : 'Klik kotak ruang atau badge P1–P6 pada denah 2D untuk memilih pintu'}
           </p>
         </div>
@@ -305,12 +305,12 @@ export default function TurPage({ onOpenRoom, onNavigate }: { onOpenRoom: (id: s
           </div>
 
           <div className="panel-card">
-            <div className="panel-title"><LayoutGrid size={16} /> Legenda</div>
+            <div className="panel-title"><LayoutGrid size={16} /> Keterangan Warna Denah</div>
             <div className="legend">
-              <span className="legend-item"><span className="sw sw-blue" /> Lift</span>
-              <span className="legend-item"><span className="sw sw-orange" /> Ruang / Lab</span>
-              <span className="legend-item"><span className="sw sw-green" /> Koridor Kursi Roda</span>
-              <span className="legend-item"><span className="sw sw-stairs" /> Tangga (Dihindari)</span>
+              <span className="legend-item"><span className="sw sw-blue" /> Lift Lt. 4 (Titik Awal)</span>
+              <span className="legend-item"><span className="sw sw-orange" /> Pintu &amp; Lab</span>
+              <span className="legend-item"><span className="sw sw-green" /> Koridor Kursi Roda &amp; Beacon</span>
+              <span className="legend-item"><span className="sw sw-stairs" /> Tangga Timur (Dihindari)</span>
             </div>
           </div>
 

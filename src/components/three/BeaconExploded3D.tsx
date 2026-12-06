@@ -1,7 +1,8 @@
 import React, { Suspense, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Html } from '@react-three/drei';
 import * as THREE from 'three';
+import { RotateCcw, RotateCw, RefreshCw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { BlePartId } from '../../data';
 
 interface Props {
@@ -9,11 +10,26 @@ interface Props {
   onSelectPart: (id: BlePartId) => void;
 }
 
-function Exploded({ activePart, onSelectPart }: Props) {
+interface BleCamApi {
+  rotate: (deg: number) => void;
+  zoom: (factor: number) => void;
+  reset: () => void;
+}
+
+const BLE_DEFAULT = {
+  pos: new THREE.Vector3(6.5, 5.5, 8.8),
+  target: new THREE.Vector3(0, 1.4, 0),
+};
+
+function Exploded({
+  activePart,
+  onSelectPart,
+  userMoved,
+}: Props & { userMoved: React.MutableRefObject<boolean> }) {
   const g = useRef<THREE.Group>(null);
   useFrame((state) => {
-    if (!g.current) return;
-    g.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.3) * 0.32 + 0.35;
+    if (!g.current || userMoved.current) return;
+    g.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.25) * 0.25 + 0.3;
   });
 
   const isEsp = activePart === 'esp32';
@@ -23,13 +39,11 @@ function Exploded({ activePart, onSelectPart }: Props) {
 
   return (
     <group ref={g}>
-      {/* Pelat dudukan dinding */}
       <mesh position={[-2.9, 1.4, 0]}>
         <boxGeometry args={[0.18, 3.8, 3.8]} />
         <meshStandardMaterial color="#e2e8f0" roughness={0.8} />
       </mesh>
 
-      {/* ESP32 DevKit */}
       <group
         position={[-0.2, 0.35, 0]}
         scale={isEsp ? 1.09 : 1}
@@ -65,7 +79,6 @@ function Exploded({ activePart, onSelectPart }: Props) {
         </Html>
       </group>
 
-      {/* Baterai Li-Ion 18650 */}
       <group
         position={[-0.2, 1.95, 0]}
         rotation={[0, 0, Math.PI / 2]}
@@ -98,7 +111,6 @@ function Exploded({ activePart, onSelectPart }: Props) {
         </Html>
       </group>
 
-      {/* Modul Charger TP4056 */}
       <group
         position={[2.35, 1.15, 0]}
         scale={isTp ? 1.12 : 1}
@@ -130,7 +142,6 @@ function Exploded({ activePart, onSelectPart }: Props) {
         </Html>
       </group>
 
-      {/* Casing 3D semi-transparan */}
       <group
         position={[0.15, 1.4, 0]}
         onClick={(e) => {
@@ -163,18 +174,95 @@ function Exploded({ activePart, onSelectPart }: Props) {
   );
 }
 
-/** Seksi "Bedah Teknologi BLE": visual exploded interaktif ESP32 BLE Beacon (ringan tanpa shadow pass). */
+function BleCamBridge({
+  apiRef,
+  controlsRef,
+  userMoved,
+}: {
+  apiRef: React.MutableRefObject<BleCamApi | null>;
+  controlsRef: React.MutableRefObject<any>;
+  userMoved: React.MutableRefObject<boolean>;
+}) {
+  const { camera } = useThree();
+  React.useEffect(() => {
+    apiRef.current = {
+      rotate: (deg: number) => {
+        userMoved.current = true;
+        const ctrl = controlsRef.current;
+        const tgt = ctrl?.target ? ctrl.target.clone() : BLE_DEFAULT.target.clone();
+        const off = camera.position.clone().sub(tgt);
+        const rad = (deg * Math.PI) / 180;
+        const x = off.x * Math.cos(rad) - off.z * Math.sin(rad);
+        const z = off.x * Math.sin(rad) + off.z * Math.cos(rad);
+        camera.position.set(tgt.x + x, camera.position.y, tgt.z + z);
+        camera.lookAt(tgt);
+        ctrl?.update();
+      },
+      zoom: (factor: number) => {
+        userMoved.current = true;
+        const ctrl = controlsRef.current;
+        const tgt = ctrl?.target ? ctrl.target.clone() : BLE_DEFAULT.target.clone();
+        const off = camera.position.clone().sub(tgt);
+        const nextLen = THREE.MathUtils.clamp(off.length() * factor, 5, 22);
+        off.normalize().multiplyScalar(nextLen);
+        camera.position.copy(tgt.clone().add(off));
+        ctrl?.update();
+      },
+      reset: () => {
+        userMoved.current = false;
+        const ctrl = controlsRef.current;
+        camera.position.copy(BLE_DEFAULT.pos);
+        if (ctrl) {
+          ctrl.target.copy(BLE_DEFAULT.target);
+          ctrl.update();
+        }
+      },
+    };
+    return () => { apiRef.current = null; };
+  }, [camera, controlsRef, apiRef, userMoved]);
+  return null;
+}
+
+/** Seksi "Bedah Teknologi BLE": visual exploded interaktif ESP32 BLE Beacon (putar 360° & geser bebas). */
 export default function BeaconExploded3D({ activePart, onSelectPart }: Props) {
+  const userMoved = useRef(false);
+  const controlsRef = useRef<any>(null);
+  const apiRef = useRef<BleCamApi | null>(null);
+
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [6.5, 5.5, 8.8], fov: 42 }} gl={{ antialias: true, alpha: true }}>
-      <color attach="background" args={['#f4f8fd']} />
-      <ambientLight intensity={0.95} />
-      <directionalLight position={[10, 16, 10]} intensity={1.1} />
-      <directionalLight position={[-8, 6, -6]} intensity={0.4} color="#dfe8f7" />
-      <Suspense fallback={null}>
-        <Exploded activePart={activePart} onSelectPart={onSelectPart} />
-      </Suspense>
-      <OrbitControls makeDefault enableDamping enablePan={false} enableZoom={false} minDistance={7} maxDistance={18} maxPolarAngle={Math.PI * 0.52} target={[0, 1.4, 0]} />
-    </Canvas>
+    <>
+      <div className="mini-3d-toolbar" role="group" aria-label="Kontrol 3D BLE Beacon">
+        <button type="button" onClick={() => apiRef.current?.rotate(-35)} title="Putar Kiri" aria-label="Putar Kiri"><RotateCcw size={14} /></button>
+        <button type="button" onClick={() => apiRef.current?.rotate(35)} title="Putar Kanan" aria-label="Putar Kanan"><RotateCw size={14} /></button>
+        <button type="button" onClick={() => apiRef.current?.zoom(0.8)} title="Zoom In" aria-label="Zoom In"><ZoomIn size={14} /></button>
+        <button type="button" onClick={() => apiRef.current?.zoom(1.25)} title="Zoom Out" aria-label="Zoom Out"><ZoomOut size={14} /></button>
+        <button type="button" onClick={() => apiRef.current?.reset()} title="Reset Kamera" aria-label="Reset Kamera"><RefreshCw size={14} /></button>
+      </div>
+      <Canvas dpr={[1, 1.5]} camera={{ position: [BLE_DEFAULT.pos.x, BLE_DEFAULT.pos.y, BLE_DEFAULT.pos.z], fov: 42 }} gl={{ antialias: true, alpha: true }}>
+        <color attach="background" args={['#f4f8fd']} />
+        <ambientLight intensity={0.95} />
+        <directionalLight position={[10, 16, 10]} intensity={1.1} />
+        <directionalLight position={[-8, 6, -6]} intensity={0.4} color="#dfe8f7" />
+        <Suspense fallback={null}>
+          <Exploded activePart={activePart} onSelectPart={onSelectPart} userMoved={userMoved} />
+        </Suspense>
+        <BleCamBridge apiRef={apiRef} controlsRef={controlsRef} userMoved={userMoved} />
+        <OrbitControls
+          ref={controlsRef}
+          makeDefault
+          enableDamping
+          dampingFactor={0.08}
+          enableRotate
+          enablePan
+          screenSpacePanning
+          enableZoom
+          minDistance={5}
+          maxDistance={22}
+          maxPolarAngle={Math.PI * 0.75}
+          target={[BLE_DEFAULT.target.x, BLE_DEFAULT.target.y, BLE_DEFAULT.target.z]}
+          onStart={() => { userMoved.current = true; }}
+        />
+      </Canvas>
+    </>
   );
 }

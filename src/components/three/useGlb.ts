@@ -38,26 +38,9 @@ export function normalize(objIn: THREE.Object3D, targetWidth: number) {
   return { obj, scale, offset, size };
 }
 
-interface NamedAnchor {
-  match: RegExp;
-  key: string;
-  label: string;
-  color: string;
-  doorId?: string;
-  yLift?: number;
-}
-
-const INTERIOR_ANCHORS: NamedAnchor[] = [
-  { match: /Sekat_Fisika2|Fisika_2/i, key: 'fisika2', label: 'Lab Fisika 2', color: '#D97706', doorId: 'fisika2', yLift: 5.5 },
-  { match: /Sekat_Fisika1|Fisika_1/i, key: 'fisika1', label: 'Lab Fisika 1', color: '#D97706', doorId: 'fisika1', yLift: 5.5 },
-  { match: /Robotika/i, key: 'robotika', label: 'Lab Robotika & Inovasi', color: '#D97706', doorId: 'robotika1', yLift: 5.8 },
-  { match: /Shaft_Lift|Lift_Lt4/i, key: 'lift', label: 'Lift Lt. 4', color: '#1E3A8A', doorId: 'lift', yLift: 4.5 },
-  { match: /Tangga_Timur|Dinding_Tangga|Railing/i, key: 'tangga', label: 'Tangga Timur (Dihindari)', color: '#475569', doorId: 'tangga', yLift: 4.8 },
-];
-
 /**
  * Interior Lantai 4 — memuat model .glb akurat, menormalkan skala, dan
- * mengekstrak anchor pintu/ruang dari nama objek (Pintu_1..6, BLE_B1..B5).
+ * mengekstrak anchor 6 pintu & 5 beacon + posisi label ruangan anti-tumpuk.
  */
 export function useInteriorGlb(url: string, targetWidth: number) {
   const { scene } = useGLTF(url);
@@ -66,9 +49,8 @@ export function useInteriorGlb(url: string, targetWidth: number) {
 
     const doorAnchors: Anchor[] = [];
     const beaconAnchors: Anchor[] = [];
-    const roomAnchors: Anchor[] = [];
+    const doorPosMap: Record<string, [number, number, number]> = {};
     const doorMeshes: Record<string, THREE.Mesh> = {};
-    const seenRoom = new Set<string>();
 
     obj.updateMatrixWorld(true);
     obj.traverse((o) => {
@@ -92,12 +74,14 @@ export function useInteriorGlb(url: string, targetWidth: number) {
           'P1 · Fisika 2',
           'P2 · Fisika 1',
           'P3 · Robotika 1',
-          'P4 · Lift Lt. 4',
+          'P4 · Lift',
           'P5 · Robotika 2',
           'P6 · Tangga',
         ][n - 1];
         const color = n === 4 ? '#1E3A8A' : n === 6 ? '#475569' : '#D97706';
-        doorAnchors.push({ key: `door${n}`, label, color, pos: world(c, 0.8), doorId });
+        const dPos = world(c, 0.7);
+        doorAnchors.push({ key: `door${n}`, label, color, pos: dPos, doorId });
+        doorPosMap[doorId] = dPos;
         m.userData.doorId = doorId;
         m.material = (m.material as THREE.Material).clone();
         doorMeshes[doorId] = m;
@@ -108,23 +92,56 @@ export function useInteriorGlb(url: string, targetWidth: number) {
       if (beaconMatch) {
         const idx = parseInt(beaconMatch[1], 10);
         beaconAnchors.push({ key: `B${idx}`, label: `B${idx}`, color: '#059669', pos: world(c, 0.4) });
-        return;
-      }
-
-      for (const ra of INTERIOR_ANCHORS) {
-        if (ra.match.test(nm) && !seenRoom.has(ra.key)) {
-          seenRoom.add(ra.key);
-          roomAnchors.push({
-            key: ra.key,
-            label: ra.label,
-            color: ra.color,
-            pos: world(c, ra.yLift ?? 4.8),
-            doorId: ra.doorId,
-          });
-          break;
-        }
       }
     });
+
+    // Hitung anchor ruangan tepat di atas masing-masing ruangan agar tidak saling menimpa
+    const roomAnchors: Anchor[] = [];
+    if (doorPosMap.fisika2) {
+      roomAnchors.push({
+        key: 'fisika2',
+        label: 'Lab Fisika 2',
+        color: '#D97706',
+        pos: [doorPosMap.fisika2[0], 11.5, doorPosMap.fisika2[2] - 8],
+        doorId: 'fisika2',
+      });
+    }
+    if (doorPosMap.fisika1) {
+      roomAnchors.push({
+        key: 'fisika1',
+        label: 'Lab Fisika 1',
+        color: '#D97706',
+        pos: [doorPosMap.fisika1[0], 11.5, doorPosMap.fisika1[2] - 8],
+        doorId: 'fisika1',
+      });
+    }
+    if (doorPosMap.robotika1 && doorPosMap.robotika2) {
+      roomAnchors.push({
+        key: 'robotika',
+        label: 'Lab Robotika & Inovasi',
+        color: '#D97706',
+        pos: [(doorPosMap.robotika1[0] + doorPosMap.robotika2[0]) / 2, 12.2, doorPosMap.robotika1[2] - 9],
+        doorId: 'robotika1',
+      });
+    }
+    if (doorPosMap.lift) {
+      roomAnchors.push({
+        key: 'lift',
+        label: 'Lift Lt. 4',
+        color: '#1E3A8A',
+        pos: [doorPosMap.lift[0], 12.0, doorPosMap.lift[2] - 3],
+        doorId: 'lift',
+      });
+    }
+    if (doorPosMap.tangga) {
+      roomAnchors.push({
+        key: 'tangga',
+        label: 'Tangga Timur',
+        color: '#475569',
+        pos: [doorPosMap.tangga[0] + 4, 11.0, doorPosMap.tangga[2] - 2],
+        doorId: 'tangga',
+      });
+    }
 
     return { obj, scale, offset, doorAnchors, beaconAnchors, roomAnchors, doorMeshes };
   }, [scene, targetWidth]);

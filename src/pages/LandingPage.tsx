@@ -92,8 +92,8 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
               )}
               <span className="landing-visual-badge"><Landmark size={14} /> Ikon Kampus UII</span>
               <div className="landing-visual-caption">
-                <div className="lvc-title">Gerbang UII &amp; Masjid Ulil Albab</div>
-                <div className="lvc-sub">Drag mouse 360° untuk menjelajahi gerbang jalan &amp; masjid kampus</div>
+                <div className="lvc-title">Gerbang Melengkung UII &amp; Masjid Ulil Albab</div>
+                <div className="lvc-sub">Drag putar 360° • Klik kanan untuk geser • Scroll / tombol untuk zoom</div>
               </div>
             </div>
           </div>
@@ -135,7 +135,7 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
                   </div>
                 </div>
               )}
-              <span className="ble-canvas-hint">Klik hotspot atau tombol komponen • Drag untuk putar 3D</span>
+              <span className="ble-canvas-hint">Klik hotspot komponen • Drag putar 360° • Klik kanan geser</span>
             </div>
 
             <div className="ble-interactive-col">

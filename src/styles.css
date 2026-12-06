@@ -1195,3 +1195,36 @@ html[data-theme="high"] .nm-door{ fill:#FACC15; }
 @media (max-width:520px){
   .tur-controls.tur-controls-5{ grid-template-columns:repeat(2,1fr); }
 }
+
+/* Mini 3D toolbar (Hero & BLE Exploded) */
+.mini-3d-toolbar{
+  position:absolute;
+  top:12px;
+  right:12px;
+  z-index:26;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px;
+  border-radius:11px;
+  background:rgba(255,255,255,.92);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);
+  backdrop-filter:blur(6px);
+}
+.mini-3d-toolbar button{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  display:grid;
+  place-items:center;
+  color:var(--navy);
+  background:transparent;
+  transition:background .15s, color .15s, transform .1s;
+}
+.mini-3d-toolbar button:hover{
+  background:var(--navy-soft);
+}
+.mini-3d-toolbar button:active{
+  transform:scale(.92);
+}

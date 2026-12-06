@@ -21,7 +21,7 @@ interface Props {
 }
 
 const DEFAULT_CAM = {
-  pos: [0, 74, 72] as [number, number, number],
+  pos: [0, 82, 86] as [number, number, number],
   target: [0, 2, 0] as [number, number, number],
 };
 
@@ -234,7 +234,10 @@ export default function CampusCanvas3D({ activeDoor, onSelectDoor, onAnchorsRead
           makeDefault
           enableDamping
           dampingFactor={0.08}
+          enableRotate
           enablePan
+          screenSpacePanning
+          enableZoom
           minDistance={MIN_DIST}
           maxDistance={MAX_DIST}
           maxPolarAngle={Math.PI * 0.49}
