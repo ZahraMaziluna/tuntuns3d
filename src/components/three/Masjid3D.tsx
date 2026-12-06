@@ -378,7 +378,24 @@ function HeroCamBridge({
   controlsRef: React.MutableRefObject<any>;
   userMoved: React.MutableRefObject<boolean>;
 }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+
+  // Responsif HP/desktop: atur jarak kamera awal jika aspek kontainer sempit
+  React.useEffect(() => {
+    if (userMoved.current) return;
+    const aspect = size.width / Math.max(size.height, 1);
+    const zDist = aspect < 1.15 ? 45 : 39;
+    const yHeight = aspect < 1.15 ? 10.2 : 9.2;
+    camera.position.set(0, yHeight, zDist);
+    const ctrl = controlsRef.current;
+    if (ctrl) {
+      ctrl.target.copy(HERO_DEFAULT.target);
+      ctrl.update();
+    } else {
+      camera.lookAt(HERO_DEFAULT.target);
+    }
+  }, [size.width, size.height, camera, controlsRef, userMoved]);
+
   React.useEffect(() => {
     apiRef.current = {
       rotate: (deg: number) => {

@@ -10,9 +10,9 @@ export const COLORS = {
 
 export const ADDRESS = 'Jl. Kaliurang KM 14,5, Sleman, Yogyakarta • Senin-Jumat 08.00-16.00 WIB';
 
-export const CAMPUS_ACTIVE = 'UII — Gedung Lab FTI (Selatan) Lt. 4';
+export const CAMPUS_ACTIVE = 'UII — Lab FTI Lt. 4';
 export const CAMPUS_LIST = [
-  { id: 'uii', name: 'UII — Gedung Lab FTI (Selatan) Lt. 4', active: true },
+  { id: 'uii', name: 'Universitas Islam Indonesia (Lab FTI Lt. 4)', active: true },
   { id: 'ugm', name: 'Universitas Gadjah Mada', active: false },
   { id: 'itb', name: 'Institut Teknologi Bandung', active: false },
   { id: 'ui', name: 'Universitas Indonesia', active: false },
@@ -84,7 +84,7 @@ export const ROOMS: Record<string, RoomInfo> = {
     short: 'Robotika',
     cat: 'Laboratorium • Tengah • 2 Pintu (Kiri & Kanan Lift)',
     icon: 'bot',
-    location: 'Lantai 4 Gedung Lab FTI UII (Gedung Selatan)',
+    location: 'Lab FTI UII — Lantai 4',
     head: 'Husein Mubarok, S.T., M.Eng.',
     laboran: 'Bayu Muhammad Aslam, AMd.',
     hours: 'Senin-Jumat, 08.00-16.00 WIB',
@@ -101,7 +101,7 @@ export const ROOMS: Record<string, RoomInfo> = {
     short: 'Fisika 1',
     cat: 'Laboratorium • Utara • Sisi Koridor',
     icon: 'flask-conical',
-    location: 'Lantai 4 Gedung Lab FTI UII (Gedung Selatan)',
+    location: 'Lab FTI UII — Lantai 4',
     head: 'Laboratorium Fisika Dasar FTI UII',
     laboran: 'Teknisi Laboratorium FTI',
     hours: 'Senin-Jumat, 08.00-16.00 WIB',
@@ -118,7 +118,7 @@ export const ROOMS: Record<string, RoomInfo> = {
     short: 'Fisika 2',
     cat: 'Laboratorium • Barat • Paling Kiri',
     icon: 'flask-conical',
-    location: 'Lantai 4 Gedung Lab FTI UII (Gedung Selatan)',
+    location: 'Lab FTI UII — Lantai 4',
     head: 'Laboratorium Fisika Dasar FTI UII',
     laboran: 'Teknisi Laboratorium FTI',
     hours: 'Senin-Jumat, 08.00-16.00 WIB',

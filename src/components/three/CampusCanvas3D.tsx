@@ -44,7 +44,18 @@ function CameraController({
   apiRef?: React.MutableRefObject<CanvasApi | null>;
   controlsRef: React.MutableRefObject<any>;
 }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const initializedRef = useRef(false);
+
+  useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+    const aspect = size.width / Math.max(size.height, 1);
+    if (aspect < 1.15) {
+      camera.position.set(0, 96, 108);
+      controlsRef.current?.update();
+    }
+  }, [size.width, size.height, camera, controlsRef]);
   const animRef = useRef<AnimState>({
     active: false,
     t: 0,

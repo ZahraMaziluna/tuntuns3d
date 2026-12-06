@@ -190,7 +190,7 @@ export default function TurPage({ onOpenRoom, onNavigate }: { onOpenRoom: (id: s
       <div className="page-head">
         <div>
           <h1 className="page-title">Tur 3D Lantai 4</h1>
-          <p className="page-sub">Gedung Lab FTI UII — interior denah asli 6 pintu (Barat → Timur)</p>
+          <p className="page-sub">Lab FTI UII — interior denah asli 6 pintu (Barat → Timur)</p>
         </div>
         <div className="tur-head-actions">
           <div className="view-toggle" role="group" aria-label="Pilih tampilan 2D atau 3D">

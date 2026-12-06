@@ -287,7 +287,7 @@ export default function NavigasiPage({ dest, setDest, onOpenRoom }: { dest: stri
             <p className="arrival-sub">{ROOMS[d.room].name} • {d.beacon} -48 dBm</p>
             <div className="arrival-room">
               <span className="tile tile-orange"><Info size={20} /></span>
-              <div><div className="card-title">{ROOMS[d.room].name}</div><div className="card-sub">Lantai 4 • Gedung Lab FTI UII</div></div>
+              <div><div className="card-title">{ROOMS[d.room].name}</div><div className="card-sub">Lab FTI UII • Lantai 4</div></div>
             </div>
             <button
               type="button"

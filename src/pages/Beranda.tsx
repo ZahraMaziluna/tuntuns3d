@@ -60,8 +60,8 @@ export default function Beranda({ onQuickRoom }: { onQuickRoom: (id: string) => 
                 <span className="dd-main">
                   <span className="dd-flag"><Landmark size={19} /></span>
                   <span className="dd-labels">
-                    <span className="dd-title">UII — Gedung Lab FTI (Selatan) Lt. 4</span>
-                    <span className="dd-sub">Universitas Islam Indonesia • Aktif</span>
+                    <span className="dd-title">UII — Lab FTI Lt. 4</span>
+                    <span className="dd-sub">Kampus Terpadu UII • Aktif</span>
                   </span>
                 </span>
                 <ChevronDown size={19} className="dd-chev" style={{ transform: campusOpen ? 'rotate(180deg)' : undefined }} />
@@ -77,7 +77,7 @@ export default function Beranda({ onQuickRoom }: { onQuickRoom: (id: string) => 
                       onClick={() => {
                         if (!c.active) { toast(c.name + ' — segera hadir'); return; }
                         setCampusOpen(false);
-                        toast('Kampus aktif: UII Gedung Lab FTI');
+                        toast('Kampus aktif: UII — Lab FTI Lt. 4');
                       }}
                     >
                       <span>{c.active ? <Landmark size={15} /> : <Building2 size={15} />} {c.name}</span>
@@ -96,8 +96,8 @@ export default function Beranda({ onQuickRoom }: { onQuickRoom: (id: string) => 
             <div className="loc-head">
               <span className="tile tile-indigo"><MapPin size={20} /></span>
               <div>
-                <div className="loc-title">Gedung Laboratorium FTI (Gedung Selatan)</div>
-                <div className="loc-sub">Universitas Islam Indonesia • Lantai 4</div>
+                <div className="loc-title">Lab FTI UII — Lantai 4</div>
+                <div className="loc-sub">Universitas Islam Indonesia • Kampus Terpadu</div>
               </div>
             </div>
             <div className="loc-rows">
@@ -134,10 +134,10 @@ export default function Beranda({ onQuickRoom }: { onQuickRoom: (id: string) => 
                 onLoad={() => setImgLoaded(true)}
                 onError={() => setImgLoaded(true)}
               />
-              <span className="visual-badge"><Layers size={14} /> Gedung FTI UII · Lt. 4</span>
+              <span className="visual-badge"><Layers size={14} /> Lab FTI UII · Lt. 4</span>
             </div>
             <div className="preview-body">
-              <div className="preview-title">Gedung Lab FTI UII — Lantai 4</div>
+              <div className="preview-title">Lab FTI UII — Lantai 4</div>
               <div className="preview-sub">6 pintu • 5 BLE Beacon • Lab Robotika, Fisika 1 &amp; Fisika 2</div>
               <button className="btn btn-dark btn-block" onClick={readSummary}><Volume2 size={17} /> Bacakan Ringkasan Halaman</button>
             </div>

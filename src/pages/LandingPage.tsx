@@ -82,17 +82,19 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
           </div>
 
           <div className="hero2-right">
-            <div className="landing-visual landing-visual-masjid">
-              {webgl ? (
-                <Suspense fallback={<img src={gerbangImg} alt="Gerbang UII & Masjid Ulil Albab" />}>
-                  <Masjid3D scrollProgressRef={progressRef} />
-                </Suspense>
-              ) : (
-                <img src={gerbangImg} alt="Gerbang UII & Masjid Ulil Albab" />
-              )}
-              <span className="landing-visual-badge"><Landmark size={14} /> Ikon Kampus UII</span>
-              <div className="landing-visual-caption">
-                <div className="lvc-title">Gerbang Melengkung UII &amp; Masjid Ulil Albab</div>
+            <div className="landing-visual-card">
+              <div className="landing-visual landing-visual-masjid">
+                {webgl ? (
+                  <Suspense fallback={<img src={gerbangImg} alt="Gerbang UII & Masjid Ulil Albab" />}>
+                    <Masjid3D scrollProgressRef={progressRef} />
+                  </Suspense>
+                ) : (
+                  <img src={gerbangImg} alt="Gerbang UII & Masjid Ulil Albab" />
+                )}
+                <span className="landing-visual-badge"><Landmark size={14} /> Kampus UII</span>
+              </div>
+              <div className="landing-visual-caption-bar">
+                <div className="lvc-title">Gerbang &amp; Masjid Ulil Albab UII</div>
                 <div className="lvc-sub">Drag putar 360° • Klik kanan untuk geser • Scroll / tombol untuk zoom</div>
               </div>
             </div>
@@ -252,7 +254,7 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
             <div className="zona-active-body">
               <span className="zona-ic"><Building2 size={28} /></span>
               <div>
-                <div className="zona-title">Gedung Laboratorium FTI UII — Lantai 4</div>
+                <div className="zona-title">Lab FTI UII — Lantai 4</div>
                 <div className="zona-sub">Lab Robotika &amp; Inovasi (2 Pintu) • Lab Fisika 1 • Lab Fisika 2 • Lift Lt. 4 • Tangga Timur</div>
                 <div className="zona-loc"><MapPin size={14} /> {ADDRESS}</div>
                 <div className="zona-door-chips">

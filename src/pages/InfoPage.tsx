@@ -186,7 +186,7 @@ function SideInfo({ r, onNavigate }: { r: RoomInfo; onNavigate: () => void }) {
       <div className="side-card">
         <div className="panel-title"><Building2 size={16} /> Zona</div>
         <div className="side-rows">
-          <div className="side-row"><Building2 size={15} /><span>Gedung Laboratorium FTI UII (Gedung Selatan), Lt. 4</span></div>
+          <div className="side-row"><Building2 size={15} /><span>Lab FTI UII — Lantai 4</span></div>
           <div className="side-row"><MapPin size={15} /><span>6 titik pintu dengan 5 BLE Beacon (Tangga Timur bebas beacon &amp; dihindari kursi roda)</span></div>
         </div>
       </div>
@@ -208,7 +208,7 @@ export default function InfoPage({ room, setRoom, onNavigate }: { room: string; 
       <div className="page-head">
         <div>
           <h1 className="page-title">Info Ruang &amp; Laboratorium</h1>
-          <p className="page-sub">Gedung Lab FTI UII • Lantai 4 • 6 Titik Pintu &amp; 5 BLE Beacon</p>
+          <p className="page-sub">Lab FTI UII • Lantai 4 • 6 Titik Pintu &amp; 5 BLE Beacon</p>
         </div>
         <span className="pill pill-indigo"><Info size={15} /> Detail Ruang</span>
       </div>

@@ -25,7 +25,7 @@ export default function Footer({ mode, onMasuk }: FooterProps) {
           <span className="brand-logo"><Compass size={20} /></span>
           <div>
             <span className="tt-footer-name">Tuntun</span>
-            <span className="tt-footer-sub">Tur Kampus 3D &amp; Navigasi BLE Inklusif • FTI UII</span>
+            <span className="tt-footer-sub">Tur 3D &amp; Navigasi BLE Inklusif • UII</span>
           </div>
         </div>
 
