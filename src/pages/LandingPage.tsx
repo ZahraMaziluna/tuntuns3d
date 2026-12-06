@@ -9,6 +9,7 @@ import { MAPS_URL, ADDRESS, BLE_PARTS } from '../data';
 import Masjid3D from '../components/three/Masjid3D';
 import BeaconExploded3D from '../components/three/BeaconExploded3D';
 import { hasWebGL } from '../components/three/WebGLFallback';
+import gerbangImg from '../assets/gerbang-uii.jpg';
 
 const PART_ICON: Record<string, React.ComponentType<{ size?: number }>> = {
   cpu: Cpu, 'battery-charging': BatteryCharging, 'plug-zap': PlugZap, box: Box,
@@ -77,7 +78,7 @@ export default function LandingPage({ onMasuk, onGuest }: Props) {
                   <Masjid3D scrollProgress={progress} />
                 </Suspense>
               ) : (
-                <img src="/images/gerbang-uii.jpg" alt="Gerbang Kampus UII" />
+                <img src={gerbangImg} alt="Gerbang Kampus UII" />
               )}
               <span className="landing-visual-badge"><Landmark size={14} /> Masjid Ulil Albab UII</span>
               <div className="landing-visual-caption">

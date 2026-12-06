@@ -3,8 +3,9 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { useMasjidGlb } from './useGlb';
+import masjidUrl from '../../assets/models/masjid_ulil_albab_uii.glb?url';
 
-const URL = '/models/masjid_ulil_albab_uii.glb';
+const URL = masjidUrl;
 
 function MasjidModel({ scrollProgress }: { scrollProgress: number }) {
   const { obj, scale, offset } = useMasjidGlb(URL, 48);

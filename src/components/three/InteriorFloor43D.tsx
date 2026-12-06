@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import RoomLabelBillboard from './RoomLabelBillboard';
 import { useInteriorGlb } from './useGlb';
 import { DOORS } from '../../data';
+import interiorUrl from '../../assets/models/interior_lt4_fti_uii_akurat.glb?url';
 
 export interface InteriorProps {
   activeDoor?: string | null;
@@ -10,7 +11,7 @@ export interface InteriorProps {
   onAnchorsReady?: (map: Record<string, [number, number, number]>) => void;
 }
 
-const URL = '/models/interior_lt4_fti_uii_akurat.glb';
+const URL = interiorUrl;
 
 /**
  * InteriorFloor43D — denah asli Lantai 4 Gedung Lab FTI UII (6 pintu Barat→Timur).
